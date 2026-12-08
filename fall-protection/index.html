@@ -115,8 +115,19 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 
 <style>
 .pstage{min-height:480px;height:min(70vh,620px)}
-.steps{display:grid;gap:8px}
-.steps button{text-align:left}
+.goal{font-size:15px;background:var(--bg);border:1px solid var(--line);border-radius:var(--rad);padding:10px 12px}
+.tie{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;padding:10px 12px;border-radius:var(--rad);border:2px solid var(--ok);background:var(--okBg);color:var(--okInk)}
+.tie.warn{border-color:var(--decel);background:transparent;color:var(--ink)}.tie.zero{border-color:var(--bad);background:var(--bad);color:#fff}
+.tie i{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;display:inline-block}.tie i.on{background:currentColor}
+.dev{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:var(--rad);padding:10px 12px;display:grid;gap:8px;background:var(--bg)}
+.dev .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.dev .top b{font-size:15px}
+.dev .st{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.dev .st.on{background:var(--c);color:#111;border-color:var(--c)}
+.dev .row .btn{flex:1;min-width:0}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.warnb{border-color:var(--bad);color:var(--bad)}
+.why{margin:-4px 0 0;font-size:13px;opacity:.85;min-height:1em}
+.flash{animation:fl .5s}@keyframes fl{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .log{font-size:14px;display:grid;gap:4px;margin:0;padding-left:18px}
 .snaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
 .snap{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:14px;min-height:44px;text-align:left;font:600 15px var(--body);color:var(--ink);cursor:pointer;display:grid;gap:6px}
@@ -134,11 +145,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
   <div class="verdicts" id="pvds"></div>
  </div>
  <div class="ctl">
-  <b style="font-size:14px">Get above the arm. Keep something on the pole the whole time.</b>
-  <div class="steps" id="psteps"></div>
+  <div class="goal"><b>Goal:</b> get above the crossarm and set your positioning strap again. Never let the count of devices on the pole hit zero.</div>
+  <div class="tie" id="tie"></div>
+  <div class="dev" id="devA"></div>
+  <div class="dev" id="devB"></div>
+  <button class="btn go" id="pclimb">Climb past the arm</button>
+  <p class="why" id="pwhy"></p>
+  <div class="row"><button class="btn" id="phint">Hint</button><button class="btn" id="pundo">Undo</button><button class="btn" id="parst">Start over</button></div>
   <ol class="log" id="plog"></ol>
-  <button class="btn" id="parst">Start over</button>
  </div>
+</div>
 </div>
 <h3 style="font-size:24px;margin:26px 0 6px">Snaphook connections</h3>
 <p style="margin:0 0 12px;opacity:.85">Tap each hookup. These are OSHA's rules for snaphooks on work-positioning equipment, from 1910.269(g)(2)(iv)(F).</p>
@@ -459,6 +475,7 @@ function pdraw(el,mode){
  if(mode==='cut'&&(P.done||P.anim)&&P.prot){const y0=Y(10),y1=Y(P.hy),lx=X(-HW(10))-.9*u;o+=`<line x1="${lx}" x2="${lx}" y1="${y0}" y2="${y1}" style="stroke:var(--ff)" stroke-width="3"/><line x1="${lx-6}" x2="${lx+6}" y1="${y0}" y2="${y0}" style="stroke:var(--ff)" stroke-width="3"/><line x1="${lx-6}" x2="${lx+6}" y1="${y1}" y2="${y1}" style="stroke:var(--ff)" stroke-width="3"/><text x="${lx-10}" y="${(y0+y1)/2+4}" text-anchor="end" font-size="13" font-weight="800" style="fill:var(--ff)">${f(10-P.hy)}</text>`}
  const pill=(cx,cy,t,bg,fg)=>`<rect x="${cx-54}" y="${cy-20}" width="108" height="28" rx="14" style="fill:${bg}"/><text x="${cx}" y="${cy}" text-anchor="middle" font-size="15" font-weight="900" style="fill:${fg}">${t}</text>`;
  if(mode==='cut'&&P.land)o+=pill(X(HW(hy)+1.5),Y(1.5),T.hit,'var(--bad)','#fff');
+ if(mode==='arm'){const zx=w=>Math.max(6,X(-4.2)-w);o+=tag(zx(114),Y(YC+1.6),'above the arm','var(--accent)')+tag(zx(114),Y(YC-.8),'below the arm','var(--ink)')}
  if(mode==='arm'&&lost)o+=pill(X(-HW(hy)-2.6),Y(hy+1.5),'NO TIE','var(--bad)','#fff');
  if(mode==='arm'&&won)o+=pill(X(-HW(hy)-2.6),Y(hy+1.5),'CLEAN','var(--ok)','var(--onAccent)');
  el.innerHTML=o;
@@ -480,22 +497,45 @@ function cutGo(){clearTimeout(kickT);resetCut();P.prot=$('pA').checked||$('pB').
    const t0=performance.now();let lt=t0;const tail=ts2=>{if(g!==gen)return;const d2=Math.min(.05,(ts2-lt)/1000);lt=ts2;tickParts(parts,d2,9);pdraw(pm,'cut');if(parts.length&&ts2-t0<1400)requestAnimationFrame(tail)};requestAnimationFrame(tail);
    readCut();if($('live').checked)kickT=setTimeout(cutGo,1800);return}
   P.hy=10-d;for(let n=0;n<(Math.random()<.5?2:1);n++){const fy=P.hy-3.3;parts.push({x:HW(fy)+.15,y:fy,vx:1+Math.random()*4,vy:.5+Math.random()*3,l:1,k:'chip',r:Math.random()*180})}tickParts(parts,dt,25);pdraw(pm,'cut');readCut();requestAnimationFrame(st)};requestAnimationFrame(st)}
-const STEPS=[['climb','Climb past the arm'],['relA','Release positioning strap'],['setA','Set positioning strap above the arm'],['setB','Set fall restriction device above the arm'],['relB','Release fall restriction device']];
-let plog=[];
+let plog=[],hist=[];
 function pvd(list){$('pvds').innerHTML=list.map(([c,a,b])=>`<div class="vd ${c}">${a}${b?`<span class="cite">${b}</span>`:''}</div>`).join('')}
-function resetArm(){A={on:true,at:'below'};B={on:false,at:null};WS='below';hyArm=10.3;lost=false;won=false;plog=[];renderArm();pvd([['','You\'re below the crossarm on your positioning strap. Get above it with your strap set again, without ever having nothing on the pole.','1910.269(g)(2)(iv)(C)(3)']]);pdraw(ps,'arm')}
-function renderArm(){$('psteps').innerHTML=STEPS.map(([k,t])=>`<button class="btn" data-k="${k}" ${lost||won?'disabled':''}>${t}</button>`).join('');$('plog').innerHTML=plog.map(x=>`<li>${x}</li>`).join('')}
-function fail(msg){lost=true;renderArm();pvd([['bad',msg,'1910.269(g)(2)(iv)(C)(3): fall protection required while climbing or changing location']]);pdraw(ps,'arm')}
-const note=m=>pvd([['',m,'']]);
-$('psteps').onclick=e=>{const b=e.target.closest('button');if(!b||lost||won)return;const k=b.dataset.k,t=b.textContent;
- if(k==='setB'){if(B.on)return note('Fall restriction device is already on.');B={on:true,at:'above'};plog.push(t)}
- else if(k==='relA'){if(!A.on)return note('Positioning strap is already off.');if(!B.on){plog.push(t);return fail('You released your only device. Nothing is holding you to the pole.')}A.on=false;plog.push(t)}
- else if(k==='climb'){if(WS==='above')return note('You\'re already above the arm.');if(A.on&&A.at==='below')return note('Your positioning strap is still wrapped below the arm. It won\'t climb past it.');if(!(B.on&&B.at==='above')){plog.push(t);return fail('You climbed with nothing set above the arm.')}
-  plog.push(t);renderArm();const h0=hyArm,h1=17.9,t0=performance.now();const st=ts=>{const k2=Math.min(1,(ts-t0)/1300);hyArm=h0+(h1-h0)*(1-Math.cos(k2*Math.PI))/2;pdraw(ps,'arm');if(k2<1)requestAnimationFrame(st);else{WS='above';B.at='above';chk()}};requestAnimationFrame(st);return}
- else if(k==='setA'){if(WS==='below')return note(A.on?'Your positioning strap is already set below the arm.':'Get above the arm first, then set the strap.');if(A.on)return note('Positioning strap is already set.');A={on:true,at:'above'};plog.push(t)}
- else if(k==='relB'){if(!B.on)return note('Fall restriction device is already off.');if(!A.on){plog.push(t);return fail('You released your only device. Nothing is holding you to the pole.')}B={on:false,at:null};plog.push(t)}
- chk()};
-function chk(){if(WS==='above'&&A.on&&A.at==='above'){won=true;pvd([['ok','Above the arm and back on your positioning strap. You were tied to the pole the whole way.','1910.269(g)(2)(iv)(C)(3)']])}else pvd([['','So far so good. You still have something on the pole.','1910.269(g)(2)(iv)(C)(3)']]);renderArm();pdraw(ps,'arm')}
+const onCount=()=>(A.on?1:0)+(B.on?1:0);
+const snap=()=>JSON.stringify({A,B,WS,hyArm,plog});
+function resetArm(){A={on:true,at:'below'};B={on:false,at:null};WS='below';hyArm=10.3;lost=false;won=false;plog=[];hist=[];pvd([['','You\'re below the crossarm, working off your positioning strap. Get above the arm and set your strap again.','1910.269(g)(2)(iv)(C)(3)']]);renderArm();pdraw(ps,'arm')}
+function nextStep(){if(WS==='below'){if(!B.on)return['setB','Set your fall restriction device above the arm first, so you\'re tied on before anything comes off.'];if(A.on)return['relA','Now release your positioning strap. The fall restriction device is holding you.'];return['climb','Climb past the arm.']}if(!A.on)return['setA','Set your positioning strap again above the arm.'];return[null,'You\'re done. You can keep the fall restriction device on or release it.']}
+function devCard(id,name,d,col,isA){const where=!d.on?'Off':(d.at==='above'&&WS==='below')?'Set above the arm':'On the pole';
+ const canSet=!d.on&&(isA?WS==='above':true),last=d.on&&onCount()===1;
+ const setTxt=isA?'Set above the arm':(WS==='below'?'Set above the arm':'Set on the pole');
+ const setWhy=isA&&!d.on&&WS==='below'?'You can\'t get the strap around the pole above the arm from down here. Climb first.':'';
+ $(id).style.setProperty('--c',col);
+ $(id).innerHTML=`<div class="top"><b>${name}</b><span class="st ${d.on?'on':''}">${where}</span></div>
+ <div class="row"><button class="btn" data-a="${isA?'setA':'setB'}" ${canSet&&!lost&&!won?'':'disabled'} title="${setWhy}">${setTxt}</button><button class="btn ${last?'warnb':''}" data-a="${isA?'relA':'relB'}" ${d.on&&!lost&&!won?'':'disabled'}>${last?'Release (last one on)':'Release'}</button></div>${setWhy?`<p class="why" style="margin:0">${setWhy}</p>`:''}`}
+function renderArm(){const n=onCount();
+ $('tie').className='tie'+(n===0?' zero':n===1?' warn':'');
+ $('tie').innerHTML=`<i class="${A.on?'on':''}"></i><i class="${B.on?'on':''}"></i> On the pole: ${n} device${n===1?'':'s'}${n===1?' — don\'t release it':n===0?' — unprotected':''}`;
+ devCard('devA','Positioning strap',A,'var(--strap)',true);devCard('devB','Fall restriction device',B,'var(--frd)',false);
+ let why='';const cb=$('pclimb');
+ if(lost||won)why='';else if(WS==='above')why='You\'re already above the arm.';else if(A.on)why='Your positioning strap is still around the pole below the arm. It won\'t climb past it. Release it first.';else if(!(B.on&&B.at==='above'))why='Set something above the arm before you climb.';
+ cb.disabled=lost||won||!!why;$('pwhy').textContent=why;
+ $('pundo').disabled=!hist.length;$('phint').disabled=lost||won;
+ const done=[B.on&&B.at==='above'||WS==='above',!A.on||WS==='above',WS==='above',won].filter(Boolean).length;
+ $('plog').innerHTML=plog.map(x=>`<li>${x}</li>`).join('')+(won?'':`<li style="list-style:none;opacity:.7;margin-left:-18px">Step ${Math.min(done+1,4)} of 4</li>`)}
+function fail(msg){lost=true;renderArm();pvd([['bad',msg+' Tap Undo to take it back.','1910.269(g)(2)(iv)(C)(3): fall protection required while climbing or changing location']]);$('tie').classList.add('flash');pdraw(ps,'arm')}
+function act(k){if(lost||won)return;hist.push(snap());
+ if(k==='setB'){B={on:true,at:WS==='below'?'above':'above'};plog.push(WS==='below'?'Set fall restriction device above the arm':'Set fall restriction device')}
+ else if(k==='relB'){plog.push('Released fall restriction device');if(onCount()===1){B={on:false,at:null};return fail('You released your last device. Nothing is holding you to the pole.')}B={on:false,at:null}}
+ else if(k==='setA'){A={on:true,at:'above'};plog.push('Set positioning strap above the arm')}
+ else if(k==='relA'){plog.push('Released positioning strap');if(onCount()===1){A.on=false;return fail('You released your last device. Nothing is holding you to the pole.')}A.on=false}
+ chk()}
+function climb(){if($('pclimb').disabled)return;hist.push(snap());plog.push('Climbed past the arm');lost=false;const h0=hyArm,h1=17.9,t0=performance.now();$('pclimb').disabled=true;
+ const st=ts=>{const k2=Math.min(1,(ts-t0)/1300);hyArm=h0+(h1-h0)*(1-Math.cos(k2*Math.PI))/2;pdraw(ps,'arm');if(k2<1)requestAnimationFrame(st);else{WS='above';B.at='above';chk()}};requestAnimationFrame(st)}
+function chk(){if(WS==='above'&&A.on&&A.at==='above'){won=true;pvd([['ok','Above the arm and back on your positioning strap. You had something on the pole the whole way.','1910.269(g)(2)(iv)(C)(3)']])}
+ else pvd([['',nextStepMsg(),'']]);renderArm();pdraw(ps,'arm')}
+function nextStepMsg(){return onCount()===1?'Good. You still have one device on the pole. Keep it on until the next one is set.':'Good. You have two devices on the pole.'}
+['devA','devB'].forEach(id=>$(id).onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)act(b.dataset.a)});
+$('pclimb').onclick=climb;
+$('phint').onclick=()=>{const[k,m]=nextStep();pvd([['','Hint: '+m,'']]);document.querySelectorAll('#devA button,#devB button,#pclimb').forEach(b=>b.classList.toggle('flash',b.dataset.a===k||(k==='climb'&&b.id==='pclimb')))};
+$('pundo').onclick=()=>{if(!hist.length)return;const s=JSON.parse(hist.pop());A=s.A;B=s.B;WS=s.WS;hyArm=s.hyArm;plog=s.plog;lost=false;won=false;pvd([['','Undone. Pick your next move.','']]);renderArm();pdraw(ps,'arm')};
 $('parst').onclick=resetArm;
 const SN=[['Straight onto the strap\'s webbing',0],['Onto another snaphook',0],['A D-ring that already has a snap on it',0],['A horizontal lifeline',0],['Anything that could push the keeper open',0],['An empty D-ring on your harness or belt',1]];
 $('snaps').innerHTML=SN.map(([t,ok],i)=>`<button class="snap" data-i="${i}">${t}<span class="ans">${ok?'Not on OSHA\'s prohibited list in (F). Locking snaphook requirements are in (g)(2)(iii).':'Not allowed, unless it\'s a locking snaphook designed for that connection.'}</span></button>`).join('');
