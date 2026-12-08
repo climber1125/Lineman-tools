@@ -45,6 +45,20 @@ button.link{background:transparent;color:var(--text);cursor:pointer;font:inherit
 #url{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--amber);word-break:break-all}
 button.copy{margin-top:8px;font-size:15px;padding:10px 14px;border-radius:8px;border:1px solid var(--line);
   background:#1f2630;color:var(--text);cursor:pointer}
+.qrb{background:transparent;color:var(--text);cursor:pointer;font:inherit;font-size:14px;font-weight:700}
+.qrb:hover{background:#1f2630}
+.qm{position:fixed;inset:0;background:rgba(5,8,12,.86);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.qm.on{display:flex}
+.qbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:min(560px,100%);width:100%;text-align:center;display:grid;gap:12px;max-height:100%;overflow:auto}
+.qbox h3{margin:0;font-size:24px}
+.qbox .qsub{margin:0;color:var(--dim);font-size:15px}
+#qbig{background:#fff;padding:14px;border-radius:10px;justify-self:center;line-height:0}
+#qbig img,#qbig canvas{width:var(--qs,300px)!important;height:var(--qs,300px)!important;image-rendering:pixelated}
+.qurl{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--amber);word-break:break-all;font-size:14px}
+.qbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.qbtns button,.qbtns a{font:inherit;font-size:15px;font-weight:700;padding:12px 16px;border-radius:9px;border:1px solid var(--line);background:#1f2630;color:var(--text);cursor:pointer;text-decoration:none;min-height:44px}
+.qbtns .qclose{background:var(--green);color:#06210f;border-color:var(--green)}
+@media print{body>*:not(.qm){display:none}.qm{position:static;background:#fff}.qbtns{display:none}.qbox{border:0;color:#000}}
 footer{margin-top:30px;color:var(--dim);font-size:13px}
 @media print{.share button{display:none}}
 </style>
@@ -62,7 +76,7 @@ footer{margin-top:30px;color:var(--dim);font-size:13px}
       <li>Find the tool you want below.</li>
       <li>Tap the big green <b>Open</b> button. It opens in your web browser — nothing to install, no login.</li>
       <li>To project it, open it on the classroom computer and press <b>F11</b> for full screen (press F11 again to exit).</li>
-      <li>Only need one tool? Tap <b>Copy link</b> on it and text or email just that link.</li>
+      <li>Only need one tool? Tap <b>QR code</b> on it. Put it up on the screen and everyone scans it with their phone camera, or save the QR image to drop into a slide or print.</li>
       <li>No internet in the room? Tap <b>Save copy</b> ahead of time. Double-click the saved file later and it works offline.</li>
     </ol>
   </div>
@@ -72,22 +86,22 @@ footer{margin-top:30px;color:var(--dim);font-size:13px}
     <div class="card"><span class="tag t-class">Lesson + game</span>
       <h3>AC Load Basics</h3>
       <p>Sine waves made simple. Resistive, inductive and capacitive loads — see current lead or lag voltage.</p>
-      <div class="btns"><a class="open" href="ac-load/" target="_blank">Open</a><a class="dl" href="ac-load/index.html" download="ac-load.html">Save copy</a><button class="dl link" data-slug="ac-load">Copy link</button></div></div>
+      <div class="btns"><a class="open" href="ac-load/" target="_blank">Open</a><a class="dl" href="ac-load/index.html" download="ac-load.html">Save copy</a><button class="dl qrb" data-slug="ac-load">QR code</button></div></div>
 
     <div class="card"><span class="tag t-class">Lesson + game</span>
       <h3>Transformer Vector Basics</h3>
       <p>Phase arrows, bank connections (Wye, Delta, High-Leg), voltmeter readings and the 30° shift.</p>
-      <div class="btns"><a class="open" href="vectors/" target="_blank">Open</a><a class="dl" href="vectors/index.html" download="vectors.html">Save copy</a><button class="dl link" data-slug="vectors">Copy link</button></div></div>
+      <div class="btns"><a class="open" href="vectors/" target="_blank">Open</a><a class="dl" href="vectors/index.html" download="vectors.html">Save copy</a><button class="dl qrb" data-slug="vectors">QR code</button></div></div>
 
     <div class="card"><span class="tag t-class">Lesson + game</span>
       <h3>Ferroresonance Simulator</h3>
       <p>What ferroresonance is, what causes it, and how to avoid it when switching transformers.</p>
-      <div class="btns"><a class="open" href="ferroresonance/" target="_blank">Open</a><a class="dl" href="ferroresonance/index.html" download="ferroresonance.html">Save copy</a><button class="dl link" data-slug="ferroresonance">Copy link</button></div></div>
+      <div class="btns"><a class="open" href="ferroresonance/" target="_blank">Open</a><a class="dl" href="ferroresonance/index.html" download="ferroresonance.html">Save copy</a><button class="dl qrb" data-slug="ferroresonance">QR code</button></div></div>
 
     <div class="card"><span class="tag t-class">Lab</span>
       <h3>AC Load Lab</h3>
       <p>Projector console for AC loads — scope, phasors, power triangle and meter, all live as you change the load.</p>
-      <div class="btns"><a class="open" href="ac-lab/" target="_blank">Open</a><a class="dl" href="ac-lab/index.html" download="ac-lab.html">Save copy</a><button class="dl link" data-slug="ac-lab">Copy link</button></div></div>
+      <div class="btns"><a class="open" href="ac-lab/" target="_blank">Open</a><a class="dl" href="ac-lab/index.html" download="ac-lab.html">Save copy</a><button class="dl qrb" data-slug="ac-lab">QR code</button></div></div>
   </div>
 
   <h2>Simulators</h2>
@@ -95,12 +109,12 @@ footer{margin-top:30px;color:var(--dim);font-size:13px}
     <div class="card"><span class="tag t-sim">Simulator</span>
       <h3>Circuit One-Line — Legs A/B/C</h3>
       <p>Insert faults, watch devices trip and meters go dark, then isolate and backfeed through the ties.</p>
-      <div class="btns"><a class="open" href="one-line/" target="_blank">Open</a><a class="dl" href="one-line/index.html" download="one-line.html">Save copy</a><button class="dl link" data-slug="one-line">Copy link</button></div></div>
+      <div class="btns"><a class="open" href="one-line/" target="_blank">Open</a><a class="dl" href="one-line/index.html" download="one-line.html">Save copy</a><button class="dl qrb" data-slug="one-line">QR code</button></div></div>
 
     <div class="card"><span class="tag t-sim">Simulator</span>
       <h3>Substation Single-Line</h3>
       <p>Three-feeder substation. Fault a feeder, open the disconnects around it, and pick up its load through the transfer bus.</p>
-      <div class="btns"><a class="open" href="substation/" target="_blank">Open</a><a class="dl" href="substation/index.html" download="substation.html">Save copy</a><button class="dl link" data-slug="substation">Copy link</button></div></div>
+      <div class="btns"><a class="open" href="substation/" target="_blank">Open</a><a class="dl" href="substation/index.html" download="substation.html">Save copy</a><button class="dl qrb" data-slug="substation">QR code</button></div></div>
   </div>
 
   <h2>Rigging</h2>
@@ -108,7 +122,7 @@ footer{margin-top:30px;color:var(--dim);font-size:13px}
     <div class="card"><span class="tag t-sim">Practice</span>
       <h3>Snatch Block Showdown</h3>
       <p>All line outs first, then back for the SBTs. Full Rig mode works the pole, parted blocks, SB1 and SB2.</p>
-      <div class="btns"><a class="open" href="snatch-block/" target="_blank">Open</a><a class="dl" href="snatch-block/index.html" download="snatch-block.html">Save copy</a><button class="dl link" data-slug="snatch-block">Copy link</button></div></div>
+      <div class="btns"><a class="open" href="snatch-block/" target="_blank">Open</a><a class="dl" href="snatch-block/index.html" download="snatch-block.html">Save copy</a><button class="dl qrb" data-slug="snatch-block">QR code</button></div></div>
   </div>
 
   <h2>Safety</h2>
@@ -116,7 +130,7 @@ footer{margin-top:30px;color:var(--dim);font-size:13px}
     <div class="card"><span class="tag t-sim">Simulator</span>
       <h3>Fall Protection: Swing Falls and OSHA Rules</h3>
       <p>Set the tie-off, drop the worker, and see the free fall and swing. Includes an OSHA-only reference card on pole inspection, testing, climbing and fall arrest.</p>
-      <div class="btns"><a class="open" href="fall-protection/" target="_blank">Open</a><a class="dl" href="fall-protection/index.html" download="fall-protection.html">Save copy</a><button class="dl link" data-slug="fall-protection">Copy link</button></div></div>
+      <div class="btns"><a class="open" href="fall-protection/" target="_blank">Open</a><a class="dl" href="fall-protection/index.html" download="fall-protection.html">Save copy</a><button class="dl qrb" data-slug="fall-protection">QR code</button></div></div>
   </div>
 
   <h2>Games</h2>
@@ -124,7 +138,7 @@ footer{margin-top:30px;color:var(--dim);font-size:13px}
     <div class="card"><span class="tag t-game">Arcade</span>
       <h3>Ferroresonance Arcade</h3>
       <p>Arcade-style version of the ferroresonance lesson. Good for a review day or a quick competition.</p>
-      <div class="btns"><a class="open" href="arcade/" target="_blank">Open</a><a class="dl" href="arcade/index.html" download="arcade.html">Save copy</a><button class="dl link" data-slug="arcade">Copy link</button></div></div>
+      <div class="btns"><a class="open" href="arcade/" target="_blank">Open</a><a class="dl" href="arcade/index.html" download="arcade.html">Save copy</a><button class="dl qrb" data-slug="arcade">QR code</button></div></div>
   </div>
 
   <div class="share">
@@ -140,6 +154,21 @@ footer{margin-top:30px;color:var(--dim);font-size:13px}
   <footer>Training aids only — always follow your utility's procedures and your foreman's direction. © Caleb Lenz</footer>
 </div>
 
+<div class="qm" id="qm" role="dialog" aria-modal="true" aria-labelledby="qtitle">
+  <div class="qbox">
+    <h3 id="qtitle"></h3>
+    <p class="qsub">Point a phone camera at the square to open this tool.</p>
+    <div id="qbig"></div>
+    <div class="qurl" id="qurl"></div>
+    <div class="qbtns">
+      <button id="qsize">Bigger for the projector</button>
+      <a id="qsave" download="qr.png" href="#">Save QR image</a>
+      <button id="qcopy">Copy link</button>
+      <button class="qclose" id="qclose">Close</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 (function(){
@@ -153,9 +182,29 @@ footer{margin-top:30px;color:var(--dim);font-size:13px}
     else prompt('Copy this link:', text);
   }
   document.getElementById('copyBtn').addEventListener('click', function(){ copy(this,url,'Copy link'); });
-  document.querySelectorAll('button.link').forEach(function(b){
-    b.addEventListener('click', function(){ copy(b, url + b.dataset.slug + '/', 'Copy link'); });
-  });
+  var qm=document.getElementById('qm'), qbig=document.getElementById('qbig'), cur='', big=false, last=null;
+  function fit(){ var m=Math.min(window.innerWidth,window.innerHeight); var sz=big?Math.max(240,Math.min(m-120,720)):Math.min(300,window.innerWidth-90); qbig.style.setProperty('--qs',sz+'px'); }
+  function openQR(b){
+    var card=b.closest('.card'), name=card?card.querySelector('h3').textContent:'Tool';
+    cur=url+b.dataset.slug+'/'; last=b; big=false;
+    document.getElementById('qtitle').textContent=name;
+    document.getElementById('qurl').textContent=cur;
+    document.getElementById('qsize').textContent='Bigger for the projector';
+    qbig.innerHTML='';
+    try{ new QRCode(qbig,{text:cur,width:720,height:720,correctLevel:QRCode.CorrectLevel.M}); }
+    catch(e){ qbig.textContent='QR code needs an internet connection to draw. Use Copy link instead.'; }
+    fit(); qm.classList.add('on'); document.getElementById('qclose').focus();
+    setTimeout(function(){ var c=qbig.querySelector('canvas'), a=document.getElementById('qsave');
+      if(c){ a.href=c.toDataURL('image/png'); a.download=b.dataset.slug+'-qr.png'; a.style.display=''; } else a.style.display='none'; },60);
+  }
+  function closeQR(){ qm.classList.remove('on'); if(last) last.focus(); }
+  document.querySelectorAll('button.qrb').forEach(function(b){ b.addEventListener('click', function(){ openQR(b); }); });
+  document.getElementById('qclose').addEventListener('click', closeQR);
+  qm.addEventListener('click', function(e){ if(e.target===qm) closeQR(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && qm.classList.contains('on')) closeQR(); });
+  document.getElementById('qsize').addEventListener('click', function(){ big=!big; this.textContent=big?'Smaller':'Bigger for the projector'; fit(); });
+  window.addEventListener('resize', fit);
+  document.getElementById('qcopy').addEventListener('click', function(){ copy(this, cur, 'Copy link'); });
 })();
 </script>
 </body>
