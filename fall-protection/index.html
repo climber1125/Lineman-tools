@@ -127,6 +127,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .dev .row .btn{flex:1;min-width:0}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn.warnb{border-color:var(--bad);color:var(--bad)}
+.qstep{font-size:13px;font-weight:800;color:var(--accent)}
+.qtext{margin:0;font-size:18px;font-weight:600;line-height:1.35}
+.qopts{display:grid;gap:8px}
+.qopt{font:600 16px var(--body);text-align:left;padding:12px 14px;min-height:52px;border-radius:var(--rad);border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.qopt:hover:not(:disabled){border-color:var(--accent)}
+.qopt:disabled{cursor:default;opacity:.55}
+.qopt.right{opacity:1;border-color:var(--ok);background:var(--okBg);color:var(--okInk)}
+.qopt.wrong{opacity:1;border-color:var(--bad);background:var(--badBg);color:var(--badInk)}
+[hidden]{display:none!important}
 .why{margin:-4px 0 0;font-size:13px;opacity:.85;min-height:1em}
 .flash{animation:fl .5s}@keyframes fl{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .log{font-size:14px;display:grid;gap:4px;margin:0;padding-left:18px}
@@ -146,14 +155,29 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
   <div class="verdicts" id="pvds"></div>
  </div>
  <div class="ctl">
-  <div class="goal"><b>Goal:</b> get above the crossarm and set your positioning strap again. Never let the count of devices on the pole hit zero.</div>
+  <div class="seg" id="amode"><button data-m="watch" aria-pressed="false">Watch it</button><button data-m="quiz" aria-pressed="true">Practice</button><button data-m="free" aria-pressed="false">Free mode</button></div>
   <div class="tie" id="tie"></div>
-  <div class="dev" id="devA"></div>
-  <div class="dev" id="devB"></div>
-  <button class="btn go" id="pclimb">Climb past the arm</button>
-  <p class="why" id="pwhy"></p>
-  <div class="row"><button class="btn" id="phint">Hint</button><button class="btn" id="pundo">Undo</button><button class="btn" id="parst">Start over</button></div>
-  <ol class="log" id="plog"></ol>
+  <div id="mWatch" hidden style="display:grid;gap:10px">
+   <div class="qstep" id="wstep"></div>
+   <p class="qtext" id="wcap"></p>
+   <div class="row"><button class="btn" id="wback">Back</button><button class="btn go" id="wplay">Pause</button><button class="btn" id="wfwd">Next</button></div>
+  </div>
+  <div id="mQuiz" style="display:grid;gap:10px">
+   <div class="qstep" id="qstep"></div>
+   <p class="qtext" id="qtext"></p>
+   <div class="qopts" id="qopts"></div>
+   <div id="qfb"></div>
+   <button class="btn go" id="qnext" hidden>Next step</button>
+  </div>
+  <div id="mFree" hidden style="display:grid;gap:12px">
+   <div class="goal"><b>Goal:</b> get above the crossarm and set your positioning strap again. Never let the count of devices on the pole hit zero.</div>
+   <div class="dev" id="devA"></div>
+   <div class="dev" id="devB"></div>
+   <button class="btn go" id="pclimb">Climb past the arm</button>
+   <p class="why" id="pwhy"></p>
+   <div class="row"><button class="btn" id="phint">Hint</button><button class="btn" id="pundo">Undo</button><button class="btn" id="parst">Start over</button></div>
+   <ol class="log" id="plog"></ol>
+  </div>
  </div>
 </div>
 </div>
@@ -220,7 +244,7 @@ function drawBg(el){
 </script>
 <script>
 {
-const T={"c1": "Pole inspection", "c1t": "Before climbing: can the pole take the load?", "c2": "Pole testing", "c2t": "Methods from 1910.269 Appendix D", "c3": "Climbing and elevated work", "c3t": "When fall protection is required", "c4": "Personal fall arrest limits", "c4t": "1910.140 performance criteria", "c5": "Work positioning", "c5t": "Pole straps, fall restriction and snaphooks", "c6": "Swing and clearance", "c6t": "Appendix C guidance (non-mandatory)", "p1": "Anchor overhead", "p2": "Anchor level, worker offset", "p3": "Anchor below D-ring", "p4": "Swing into pole", "ph0": "Thrown from bucket", "r1": "Free fall", "r2": "Swing drop", "r3": "D-ring drop before decel", "r4": "Swing width", "hit": "STRIKE", "go": "Drop worker", "cut": "Cut out"};
+const T={"c1": "Pole inspection", "c1t": "Before climbing: can the pole take the load?", "c2": "Pole testing", "c2t": "Methods from 1910.269 Appendix D", "c3": "Climbing and elevated work", "c3t": "When fall protection is required", "c4": "Personal fall arrest limits", "c4t": "1910.140 performance criteria", "c5": "Work positioning", "c5t": "Pole straps, fall restriction and snaphooks", "c6": "Swing and clearance", "c6t": "Appendix C guidance (non-mandatory)", "p1": "Anchor overhead", "p2": "Anchor level, worker offset", "p3": "Anchor below D-ring", "p4": "Swing into pole", "ph0": "Thrown from bucket", "r1": "Free fall", "r2": "Swing drop", "r3": "D-ring drop before decel", "r4": "Swing width", "hit": "STRIKE", "go": "Drop worker", "cut": "Cut out", "fallWrong": false};
 const CARDS=[
  {h:T.c1,t:T.c1t,i:[
   ["Before anyone climbs, or installs or removes equipment, the employer must make sure the pole or tower can take the added or unbalanced load. If it can't, it must be braced or otherwise supported so it doesn't fail.","1910.269(q)(1)(i)"],
@@ -413,7 +437,7 @@ const ro=new ResizeObserver(()=>{drawBg($('bg'));draw()});ro.observe(svg);
 const ps=$('ps'),pm=$('pm'),pbg=$('pbg');
 const VIEW=23,YC=14.5,HW=y=>.55-.15*Math.min(y,24)/24,G=32.2;
 let P={hy:10,anim:false,t:0,slide:0,done:false,prot:true,land:false};
-let parts=[];
+let parts=[],aparts=[],AF={on:false,land:false},APILL='',AMODE='quiz';
 let A={on:true,at:'below'},B={on:false,at:null},WS='below',hyArm=10.3,lost=false,won=false;
 function climber(q,X,Y,u,hy,pose){
  const r=HW(hy);let F,K,Hp,Sh,Hd,h1,e1,h2,e2,gz;
@@ -455,7 +479,7 @@ function pdraw(el,mode){
  <linearGradient id="${q}can" x1="0" x2="1"><stop offset="0" stop-color="#6f7882"/><stop offset=".35" stop-color="#c3cad2"/><stop offset="1" stop-color="#5d6670"/></linearGradient><radialGradient id="${q}gl"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.6"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></radialGradient>
  <filter id="${q}sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="3" dy="4" stdDeviation="2.5" flood-opacity=".4"/><feDropShadow dx="-1.5" dy="-1.5" stdDeviation="1.6" style="flood-color:var(--rim);flood-opacity:var(--rimo)"/></filter></defs>`;
  let hy,pose,straps=[],tilt=0;
- if(mode==='cut'){hy=P.hy;pose=(P.anim||P.done)?'slide':'pos';if(P.land)tilt=1}else{hy=hyArm;pose='pos'}
+ if(mode==='cut'){hy=P.hy;pose=(P.anim||P.done)?'slide':'pos';if(P.land)tilt=1}else{hy=hyArm;pose=AF.on?'slide':'pos';if(AF.land)tilt=1}
  const cl=climber(q,X,Y,u,hy,pose),sA=mode==='cut'?$('pA').checked:A.on,sB=mode==='cut'?$('pB').checked:B.on;
  if(mode==='cut'){if(sA)straps.push(strap(X,Y,u,hy+.35,cl.hip,'var(--strap)',false));if(sB)straps.push(strap(X,Y,u,hy+1.0,cl.hip,'var(--frd)',true))}
  else{if(A.on)straps.push(strap(X,Y,u,(A.at===WS?hy+.35:YC+.9),cl.hip,'var(--strap)',false));if(B.on)straps.push(strap(X,Y,u,(B.at===WS?hy+1.0:YC+.9),cl.hip,'var(--frd)',true))}
@@ -477,15 +501,17 @@ function pdraw(el,mode){
  if(mode==='cut'&&!P.anim&&!P.done){const prot=sA||sB,end=prot?10-(+$('pS').value):3.25;const r=HW(end);
   o+=`<line x1="${X(r+1.05)}" y1="${Y(10)}" x2="${X(r+1.05)}" y2="${Y(end)}" style="stroke:var(--ff)" stroke-width="2.5" stroke-dasharray="4 5"/><circle cx="${X(r+1.05)}" cy="${Y(end)}" r="${.5*u}" fill="none" style="stroke:var(--ff)" stroke-width="2.5" stroke-dasharray="4 4"/><text x="${X(r+1.75)}" y="${Y(end)+4}" font-size="12.5" font-weight="800" style="fill:var(--ff)">${prot?'stops here':'ground'}</text>`}
  straps.forEach(s=>o+=s.front);
- if(mode==='cut')parts.forEach(q=>{o+=q.k==='chip'?`<rect x="${X(q.x)}" y="${Y(q.y)}" width="${.34*u}" height="${.13*u}" transform="rotate(${q.r+q.l*400} ${X(q.x)} ${Y(q.y)})" style="fill:var(--wood1)" opacity="${q.l}"/>`:`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="${(1.4-q.l)*.5*u}" fill="#b9b1a0" opacity="${q.l*.45}"/>`});
+ (mode==='cut'?parts:aparts).forEach(q=>{o+=q.k==='chip'?`<rect x="${X(q.x)}" y="${Y(q.y)}" width="${.34*u}" height="${.13*u}" transform="rotate(${q.r+q.l*400} ${X(q.x)} ${Y(q.y)})" style="fill:var(--wood1)" opacity="${q.l}"/>`:`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="${(1.4-q.l)*.5*u}" fill="#b9b1a0" opacity="${q.l*.45}"/>`});
  o+=tilt?`<g transform="rotate(64 ${X(HW(hy)+.5)} ${Y(hy-3.25)})">${cl.s}</g>`:cl.s;
  const tag=(x,y,t,c)=>`<rect x="${x}" y="${y-16}" width="${t.length*7.4+18}" height="22" rx="11" fill="var(--panel)" opacity=".92"/><text x="${x+9}" y="${y}" font-size="12.5" font-weight="800" style="fill:${c}">${t}</text>`;
  if(straps.length&&!P.land){const ly=hy>15?Y(hy-4.6):Y(hy+3.6);const lx=Math.min(X(HW(hy)+2.4),Wd-196);if(sA)o+=tag(lx,ly,'positioning strap','var(--strap)');if(sB)o+=tag(lx,ly+(sA?26:0),'fall restriction device','var(--frd)')}
  if(mode==='cut'&&(P.done||P.anim)&&P.prot){const y0=Y(10),y1=Y(P.hy),lx=X(-HW(10))-.9*u;o+=`<line x1="${lx}" x2="${lx}" y1="${y0}" y2="${y1}" style="stroke:var(--ff)" stroke-width="3"/><line x1="${lx-6}" x2="${lx+6}" y1="${y0}" y2="${y0}" style="stroke:var(--ff)" stroke-width="3"/><line x1="${lx-6}" x2="${lx+6}" y1="${y1}" y2="${y1}" style="stroke:var(--ff)" stroke-width="3"/><text x="${lx-10}" y="${(y0+y1)/2+4}" text-anchor="end" font-size="13" font-weight="800" style="fill:var(--ff)">${f(10-P.hy)}</text>`}
- const pill=(cx,cy,t,bg,fg)=>`<rect x="${cx-54}" y="${cy-20}" width="108" height="28" rx="14" style="fill:${bg}"/><text x="${cx}" y="${cy}" text-anchor="middle" font-size="15" font-weight="900" style="fill:${fg}">${t}</text>`;
+ const pill=(cx,cy,t,bg,fg)=>`<rect x="${cx-Math.max(54,t.length*6.5)}" y="${cy-20}" width="${Math.max(108,t.length*13)}" height="28" rx="14" style="fill:${bg}"/><text x="${cx}" y="${cy}" text-anchor="middle" font-size="15" font-weight="900" style="fill:${fg}">${t}</text>`;
  if(mode==='cut'&&P.land)o+=pill(X(HW(hy)+1.5),Y(1.5),T.hit,'var(--bad)','#fff');
  if(mode==='arm'){const zx=w=>Math.max(6,X(-4.2)-w);o+=tag(zx(114),Y(YC+1.6),'above the arm','var(--accent)')+tag(zx(114),Y(YC-.8),'below the arm','var(--ink)')}
- if(mode==='arm'&&lost)o+=pill(X(-HW(hy)-2.6),Y(hy+1.5),'NO TIE','var(--bad)','#fff');
+ if(mode==='arm'&&AF.land)o+=pill(X(HW(hy)+1.5),Y(1.5),T.hit,'var(--bad)','#fff');
+ if(mode==='arm'&&!AF.land&&(lost||APILL==='unprot'))o+=pill(X(-HW(hy)-3.2),Y(hy+1.5),'UNPROTECTED','var(--bad)','#fff');
+ if(mode==='arm'&&APILL==='jam')o+=pill(X(-HW(hy)-3.2),Y(hy+1.5),'HUNG UP','var(--decel)','#111');
  if(mode==='arm'&&won)o+=pill(X(-HW(hy)-2.6),Y(hy+1.5),'CLEAN','var(--ok)','var(--onAccent)');
  el.innerHTML=o;
 }
@@ -506,11 +532,88 @@ function cutGo(){clearTimeout(kickT);resetCut();P.prot=$('pA').checked||$('pB').
    const t0=performance.now();let lt=t0;const tail=ts2=>{if(g!==gen)return;const d2=Math.min(.05,(ts2-lt)/1000);lt=ts2;tickParts(parts,d2,9);pdraw(pm,'cut');if(parts.length&&ts2-t0<1400)requestAnimationFrame(tail)};requestAnimationFrame(tail);
    readCut();if($('live').checked)kickT=setTimeout(cutGo,1800);return}
   P.hy=10-d;for(let n=0;n<(Math.random()<.5?2:1);n++){const fy=P.hy-3.3;parts.push({x:HW(fy)+.15,y:fy,vx:1+Math.random()*4,vy:.5+Math.random()*3,l:1,k:'chip',r:Math.random()*180})}tickParts(parts,dt,25);pdraw(pm,'cut');readCut();requestAnimationFrame(st)};requestAnimationFrame(st)}
-let plog=[],hist=[];
-function pvd(list){$('pvds').innerHTML=list.map(([c,a,b])=>`<div class="vd ${c}">${a}${b?`<span class="cite">${b}</span>`:''}</div>`).join('')}
+let plog=[],hist=[],armGen=0;
 const onCount=()=>(A.on?1:0)+(B.on?1:0);
+const STATES=[
+ {A:{on:true,at:'below'},B:{on:false,at:null},WS:'below',hy:10.3},
+ {A:{on:true,at:'below'},B:{on:true,at:'above'},WS:'below',hy:10.3},
+ {A:{on:false,at:null},B:{on:true,at:'above'},WS:'below',hy:10.3},
+ {A:{on:false,at:null},B:{on:true,at:'above'},WS:'above',hy:17.9},
+ {A:{on:true,at:'above'},B:{on:true,at:'above'},WS:'above',hy:17.9}];
+function setState(i){const s=JSON.parse(JSON.stringify(STATES[i]));A=s.A;B=s.B;WS=s.WS;hyArm=s.hy;AF={on:false,land:false};aparts=[];APILL='';lost=false;won=i===4}
+function pvd(list){$('pvds').innerHTML=list.map(([c,a,b])=>`<div class="vd ${c}">${a}${b?`<span class="cite">${b}</span>`:''}</div>`).join('')}
+function renderTie(){const n=onCount();$('tie').className='tie'+(n===0?' zero':n===1?' warn':'');
+ $('tie').innerHTML=`<i class="${A.on?'on':''}"></i><i class="${B.on?'on':''}"></i> On the pole: ${n} device${n===1?'':'s'}${n===1?' (keep it on)':n===0?' (unprotected)':''}`}
+function animHy(to,ms,cb){const g=++armGen,h0=hyArm,t0=performance.now();const st=ts=>{if(g!==armGen)return;const k=Math.min(1,(ts-t0)/ms);hyArm=h0+(to-h0)*(1-Math.cos(k*Math.PI))/2;pdraw(ps,'arm');if(k<1)requestAnimationFrame(st);else cb&&cb()};requestAnimationFrame(st)}
+function fallOff(cb){const g=++armGen;A.on=false;B.on=false;renderTie();AF={on:true,land:false};const h0=hyArm,end=3.25;let t=0,last=performance.now();
+ const st=ts=>{if(g!==armGen)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;t+=dt*.8;const d=.5*G*t*t;
+  if(h0-d<=end){hyArm=end;AF.land=true;for(let i=0;i<30;i++)aparts.push({x:HW(0)+1+Math.random()*3-1.2,y:.2,vx:(Math.random()-.5)*9,vy:1+Math.random()*4,l:1,k:'dust'});
+   const t0=performance.now();let lt=t0;const tail=ts2=>{if(g!==armGen)return;const d2=Math.min(.05,(ts2-lt)/1000);lt=ts2;tickParts(aparts,d2,9);pdraw(ps,'arm');if(aparts.length&&ts2-t0<1400)requestAnimationFrame(tail)};requestAnimationFrame(tail);cb&&cb();return}
+  hyArm=h0-d;pdraw(ps,'arm');requestAnimationFrame(st)};requestAnimationFrame(st)}
+function shake(){const s=$('ps');s.classList.remove('flash');void s.getBoundingClientRect();s.classList.add('flash')}
+// ---------- modes ----------
+function setMode(m){AMODE=m;armGen++;clearTimeout(wT);[...$('amode').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+ $('mWatch').hidden=m!=='watch';$('mQuiz').hidden=m!=='quiz';$('mFree').hidden=m!=='free';
+ if(m==='watch')watchStart();else if(m==='quiz')quizStart();else resetArm()}
+$('amode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
+// ---------- watch ----------
+const CAPS=['You\'re working below the crossarm on your positioning strap. One device on the pole.','Set the fall restriction device around the pole above the arm. Now two devices are on.','Release the positioning strap. The fall restriction device is holding you.','Climb past the arm. The fall restriction device is still on the whole way.','Set your positioning strap again above the arm. You were never without something on the pole.'];
+let wI=0,wT=null;
+function watchShow(){setState(wI);if(wI===3){hyArm=10.3;animHy(17.9,1400)}else pdraw(ps,'arm');renderTie();
+ $('wstep').textContent=`Step ${wI} of 4`;$('wcap').textContent=CAPS[wI];
+ pvd([[wI===4?'ok':'',CAPS[wI],wI===4?'1910.269(g)(2)(iv)(C)(3)':'']]);$('wplay').textContent=wI===4?'Watch again':'Pause'}
+function watchStart(){wI=0;watchShow();wT=setTimeout(watchNext,3000)}
+function watchNext(){if(AMODE!=='watch')return;if(wI<4){wI++;watchShow();if(wI<4)wT=setTimeout(watchNext,3200)}}
+$('wplay').onclick=()=>{if(wI===4)return watchStart();if(wT){clearTimeout(wT);wT=null;$('wplay').textContent='Play'}else{$('wplay').textContent='Pause';watchNext();if(wI<4)wT=setTimeout(watchNext,3200)}};
+$('wback').onclick=()=>{clearTimeout(wT);wT=null;$('wplay').textContent='Play';wI=Math.max(0,wI-1);watchShow();$('wplay').textContent='Play'};
+$('wfwd').onclick=()=>{clearTimeout(wT);wT=null;wI=Math.min(4,wI+1);watchShow();if(wI<4)$('wplay').textContent='Play'};
+// ---------- quiz ----------
+const C3='1910.269(g)(2)(iv)(C)(3): fall protection required while climbing or changing location';
+const QZ=[
+ {q:'You\'re working below the crossarm on your positioning strap. You need to get above the arm. What do you do first?',o:[
+  ['Set your fall restriction device around the pole above the arm','ok','Right. Now you\'re tied on twice before anything comes off.'],
+  ['Release your positioning strap so you can climb','fall','You released your only device. Nothing was holding you to the pole.'],
+  ['Climb past the arm with your strap still around the pole','jam','Your strap is around the pole below the arm. It hangs up on the arm and won\'t go past.'],
+  ['Unhook, climb past fast, then set your strap again','fall','You climbed with nothing on the pole.']]},
+ {q:'Your fall restriction device is set above the arm, and your positioning strap is still on below it. What\'s next?',o:[
+  ['Release your positioning strap','ok','Right. The fall restriction device above the arm is holding you.'],
+  ['Climb past the arm now','jam','Your positioning strap is still around the pole below the arm. It hangs up on the arm.'],
+  ['Release the fall restriction device so it\'s out of the way','back','That puts you back where you started, with one device below the arm. You still can\'t get past.'],
+  ['Release both, then climb','fall','Nothing was on the pole while you changed location.']]},
+ {q:'Your positioning strap is off. The fall restriction device above the arm is holding you. What\'s next?',o:[
+  ['Climb past the arm','ok','Right. The fall restriction device stays on the whole way.'],
+  ['Release the fall restriction device so you can move freely','fall','You released your last device. Nothing was holding you to the pole.'],
+  ['Set your positioning strap above the arm before you climb','meh','You can\'t get the strap around the pole above the arm from down here. Climb first.']]},
+ {q:'You\'re above the arm with the fall restriction device on. What do you do now?',o:[
+  ['Set your positioning strap around the pole','ok','Done. You got past the arm and never had nothing on the pole.'],
+  ['Release the fall restriction device, then set your strap','fall','For a moment, nothing was holding you to the pole.'],
+  ['Unhook the fall restriction device and move it higher first','fall','Moving your only device meant nothing was on the pole while you moved it.']]}];
+let qI=0,qMiss=0,qBusy=false;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function quizStart(){qI=0;qMiss=0;quizShow()}
+function quizShow(){qBusy=false;setState(qI);renderTie();pdraw(ps,'arm');
+ if(qI>=4){$('qstep').textContent='Done';$('qtext').textContent=qMiss?`You made it with ${qMiss} wrong pick${qMiss>1?'s':''}. Run it again for a clean round.`:'Clean round. No wrong picks.';
+  $('qopts').innerHTML='';$('qfb').innerHTML='';$('qnext').hidden=false;$('qnext').textContent='Run it again';pvd([['ok','Above the arm and back on your positioning strap. You had something on the pole the whole way.','1910.269(g)(2)(iv)(C)(3)']]);return}
+ const z=QZ[qI];$('qstep').textContent=`Step ${qI+1} of 4`;$('qtext').textContent=z.q;$('qfb').innerHTML='';$('qnext').hidden=true;
+ $('qopts').innerHTML=shuffle(z.o.map((o,i)=>[o,i])).map(([o,i])=>`<button class="qopt" data-i="${i}">${o[0]}</button>`).join('');
+ pvd([['','Pick what you\'d do next.','']])}
+$('qopts').onclick=e=>{const b=e.target.closest('.qopt');if(!b||qBusy)return;qBusy=true;const o=QZ[qI].o[+b.dataset.i],k=o[1];
+ [...$('qopts').children].forEach(x=>x.disabled=true);b.classList.add(k==='ok'?'right':'wrong');
+ const fb=(cls,msg,cite,btn)=>{$('qfb').innerHTML=`<div class="vd ${cls}">${msg}${cite?`<span class="cite">${cite}</span>`:''}</div>`;$('qnext').hidden=false;$('qnext').textContent=btn;pvd([[cls,msg,cite]])};
+ if(k==='ok'){const go=()=>fb('ok',o[2],'','Next step');
+  if(qI===0){B={on:true,at:'above'};renderTie();pdraw(ps,'arm');go()}
+  else if(qI===1){A.on=false;renderTie();pdraw(ps,'arm');go()}
+  else if(qI===2){animHy(17.9,1300,()=>{WS='above';go()})}
+  else{A={on:true,at:'above'};won=true;renderTie();pdraw(ps,'arm');go()}
+  $('qnext').dataset.act='next';return}
+ qMiss++;$('qnext').dataset.act='retry';
+ if(k==='fall'){if(T.fallWrong){fallOff(()=>fb('bad',o[2],C3,'Try again'))}else{A.on=false;B.on=false;renderTie();APILL='unprot';pdraw(ps,'arm');shake();fb('bad',o[2],C3,'Try again')}}
+ else if(k==='jam'){APILL='jam';pdraw(ps,'arm');shake();fb('bad',o[2],'','Try again')}
+ else fb('bad',o[2],'','Try again')};
+$('qnext').onclick=()=>{armGen++;if(qI>=4){quizStart();return}if($('qnext').dataset.act==='next')qI++;quizShow()};
+// ---------- free mode ----------
 const snap=()=>JSON.stringify({A,B,WS,hyArm,plog});
-function resetArm(){A={on:true,at:'below'};B={on:false,at:null};WS='below';hyArm=10.3;lost=false;won=false;plog=[];hist=[];pvd([['','You\'re below the crossarm, working off your positioning strap. Get above the arm and set your strap again.','1910.269(g)(2)(iv)(C)(3)']]);renderArm();pdraw(ps,'arm')}
+function resetArm(){setState(0);plog=[];hist=[];pvd([['','You\'re below the crossarm, working off your positioning strap. Get above the arm and set your strap again.','1910.269(g)(2)(iv)(C)(3)']]);renderArm();pdraw(ps,'arm')}
 function nextStep(){if(WS==='below'){if(!B.on)return['setB','Set your fall restriction device above the arm first, so you\'re tied on before anything comes off.'];if(A.on)return['relA','Now release your positioning strap. The fall restriction device is holding you.'];return['climb','Climb past the arm.']}if(!A.on)return['setA','Set your positioning strap again above the arm.'];return[null,'You\'re done. You can keep the fall restriction device on or release it.']}
 function devCard(id,name,d,col,isA){const where=!d.on?'Off':(d.at==='above'&&WS==='below')?'Set above the arm':'On the pole';
  const canSet=!d.on&&(isA?WS==='above':true),last=d.on&&onCount()===1;
@@ -518,40 +621,35 @@ function devCard(id,name,d,col,isA){const where=!d.on?'Off':(d.at==='above'&&WS=
  const setWhy=isA&&!d.on&&WS==='below'?'You can\'t get the strap around the pole above the arm from down here. Climb first.':'';
  $(id).style.setProperty('--c',col);
  $(id).innerHTML=`<div class="top"><b>${name}</b><span class="st ${d.on?'on':''}">${where}</span></div>
- <div class="row"><button class="btn" data-a="${isA?'setA':'setB'}" ${canSet&&!lost&&!won?'':'disabled'} title="${setWhy}">${setTxt}</button><button class="btn ${last?'warnb':''}" data-a="${isA?'relA':'relB'}" ${d.on&&!lost&&!won?'':'disabled'}>${last?'Release (last one on)':'Release'}</button></div>${setWhy?`<p class="why" style="margin:0">${setWhy}</p>`:''}`}
-function renderArm(){const n=onCount();
- $('tie').className='tie'+(n===0?' zero':n===1?' warn':'');
- $('tie').innerHTML=`<i class="${A.on?'on':''}"></i><i class="${B.on?'on':''}"></i> On the pole: ${n} device${n===1?'':'s'}${n===1?' — don\'t release it':n===0?' — unprotected':''}`;
+ <div class="row"><button class="btn" data-a="${isA?'setA':'setB'}" ${canSet&&!lost&&!won?'':'disabled'}>${setTxt}</button><button class="btn ${last?'warnb':''}" data-a="${isA?'relA':'relB'}" ${d.on&&!lost&&!won?'':'disabled'}>${last?'Release (last one on)':'Release'}</button></div>${setWhy?`<p class="why" style="margin:0">${setWhy}</p>`:''}`}
+function renderArm(){renderTie();
  devCard('devA','Positioning strap',A,'var(--strap)',true);devCard('devB','Fall restriction device',B,'var(--frd)',false);
  let why='';const cb=$('pclimb');
  if(lost||won)why='';else if(WS==='above')why='You\'re already above the arm.';else if(A.on)why='Your positioning strap is still around the pole below the arm. It won\'t climb past it. Release it first.';else if(!(B.on&&B.at==='above'))why='Set something above the arm before you climb.';
- cb.disabled=lost||won||!!why;$('pwhy').textContent=why;
- $('pundo').disabled=!hist.length;$('phint').disabled=lost||won;
- const done=[B.on&&B.at==='above'||WS==='above',!A.on||WS==='above',WS==='above',won].filter(Boolean).length;
- $('plog').innerHTML=plog.map(x=>`<li>${x}</li>`).join('')+(won?'':`<li style="list-style:none;opacity:.7;margin-left:-18px">Step ${Math.min(done+1,4)} of 4</li>`)}
-function fail(msg){lost=true;renderArm();pvd([['bad',msg+' Tap Undo to take it back.','1910.269(g)(2)(iv)(C)(3): fall protection required while climbing or changing location']]);$('tie').classList.add('flash');pdraw(ps,'arm')}
+ cb.disabled=lost||won||!!why;$('pwhy').textContent=why;$('pundo').disabled=!hist.length;$('phint').disabled=lost||won;
+ $('plog').innerHTML=plog.map(x=>`<li>${x}</li>`).join('')}
+function fail(msg){lost=true;renderArm();pvd([['bad',msg+' Tap Undo to take it back.',C3]]);if(T.fallWrong)fallOff();else{shake();pdraw(ps,'arm')}}
 function act(k){if(lost||won)return;hist.push(snap());
- if(k==='setB'){B={on:true,at:WS==='below'?'above':'above'};plog.push(WS==='below'?'Set fall restriction device above the arm':'Set fall restriction device')}
+ if(k==='setB'){B={on:true,at:'above'};plog.push(WS==='below'?'Set fall restriction device above the arm':'Set fall restriction device')}
  else if(k==='relB'){plog.push('Released fall restriction device');if(onCount()===1){B={on:false,at:null};return fail('You released your last device. Nothing is holding you to the pole.')}B={on:false,at:null}}
  else if(k==='setA'){A={on:true,at:'above'};plog.push('Set positioning strap above the arm')}
  else if(k==='relA'){plog.push('Released positioning strap');if(onCount()===1){A.on=false;return fail('You released your last device. Nothing is holding you to the pole.')}A.on=false}
  chk()}
-function climb(){if($('pclimb').disabled)return;hist.push(snap());plog.push('Climbed past the arm');lost=false;const h0=hyArm,h1=17.9,t0=performance.now();$('pclimb').disabled=true;
- const st=ts=>{const k2=Math.min(1,(ts-t0)/1300);hyArm=h0+(h1-h0)*(1-Math.cos(k2*Math.PI))/2;pdraw(ps,'arm');if(k2<1)requestAnimationFrame(st);else{WS='above';B.at='above';chk()}};requestAnimationFrame(st)}
+function climb(){if($('pclimb').disabled)return;hist.push(snap());plog.push('Climbed past the arm');$('pclimb').disabled=true;animHy(17.9,1300,()=>{WS='above';B.at='above';chk()})}
 function chk(){if(WS==='above'&&A.on&&A.at==='above'){won=true;pvd([['ok','Above the arm and back on your positioning strap. You had something on the pole the whole way.','1910.269(g)(2)(iv)(C)(3)']])}
- else pvd([['',nextStepMsg(),'']]);renderArm();pdraw(ps,'arm')}
-function nextStepMsg(){return onCount()===1?'Good. You still have one device on the pole. Keep it on until the next one is set.':'Good. You have two devices on the pole.'}
+ else pvd([['',onCount()===1?'Good. You still have one device on the pole. Keep it on until the next one is set.':'Good. You have two devices on the pole.','']]);renderArm();pdraw(ps,'arm')}
 ['devA','devB'].forEach(id=>$(id).onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)act(b.dataset.a)});
 $('pclimb').onclick=climb;
 $('phint').onclick=()=>{const[k,m]=nextStep();pvd([['','Hint: '+m,'']]);document.querySelectorAll('#devA button,#devB button,#pclimb').forEach(b=>b.classList.toggle('flash',b.dataset.a===k||(k==='climb'&&b.id==='pclimb')))};
-$('pundo').onclick=()=>{if(!hist.length)return;const s=JSON.parse(hist.pop());A=s.A;B=s.B;WS=s.WS;hyArm=s.hyArm;plog=s.plog;lost=false;won=false;pvd([['','Undone. Pick your next move.','']]);renderArm();pdraw(ps,'arm')};
+$('pundo').onclick=()=>{if(!hist.length)return;armGen++;const s=JSON.parse(hist.pop());A=s.A;B=s.B;WS=s.WS;hyArm=s.hyArm;plog=s.plog;lost=false;won=false;AF={on:false,land:false};aparts=[];APILL='';pvd([['','Undone. Pick your next move.','']]);renderArm();pdraw(ps,'arm')};
 $('parst').onclick=resetArm;
+
 const SN=[['Straight onto the strap\'s webbing',0],['Onto another snaphook',0],['A D-ring that already has a snap on it',0],['A horizontal lifeline',0],['Anything that could push the keeper open',0],['An empty D-ring on your harness or belt',1]];
 $('snaps').innerHTML=SN.map(([t,ok],i)=>`<button class="snap" data-i="${i}">${t}<span class="ans">${ok?'Not on OSHA\'s prohibited list in (F). Locking snaphook requirements are in (g)(2)(iii).':'Not allowed, unless it\'s a locking snaphook designed for that connection.'}</span></button>`).join('');
 $('snaps').onclick=e=>{const b=e.target.closest('.snap');if(!b)return;b.classList.add('open',SN[+b.dataset.i][1]?'yes':'no')};
 new ResizeObserver(()=>{drawBg(pbg);pdraw(ps,'arm')}).observe(ps);
 new ResizeObserver(()=>{if(S.sys==='pos')pdraw(pm,'cut')}).observe(pm);
-resetArm();
+setMode('quiz');
 
 sync();kick();
 }
