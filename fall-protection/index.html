@@ -247,7 +247,7 @@ function drawBg(el){
 </script>
 <script>
 {
-const T={"c1": "Pole inspection", "c1t": "Before climbing: can the pole take the load?", "c2": "Pole testing", "c2t": "Methods from 1910.269 Appendix D", "c3": "Climbing and elevated work", "c3t": "When fall protection is required", "c4": "Personal fall arrest limits", "c4t": "1910.140 performance criteria", "c5": "Work positioning", "c5t": "Pole straps, fall restriction and snaphooks", "c6": "Swing and clearance", "c6t": "Appendix C guidance (non-mandatory)", "p1": "Standing, 6 ft lanyard", "p2": "Short lanyard", "p3": "Leaning out", "p4": "Swing into pole", "ph0": "Thrown from bucket", "ph0r": "Thrown toward the rim", "r1": "Free fall", "r2": "Swing drop", "r3": "D-ring drop before decel", "r4": "Anchor below D-ring", "hit": "STRIKE", "go": "Drop worker", "cut": "Cut out", "fallWrong": false};
+const T={"c1": "Pole inspection", "c1t": "Before climbing: can the pole take the load?", "c2": "Pole testing", "c2t": "Methods from 1910.269 Appendix D", "c3": "Climbing and elevated work", "c3t": "When fall protection is required", "c4": "Personal fall arrest limits", "c4t": "1910.140 performance criteria", "c5": "Work positioning", "c5t": "Pole straps, fall restriction and snaphooks", "c6": "Swing and clearance", "c6t": "Appendix C guidance (non-mandatory)", "p1": "Standing, 6 ft lanyard", "p2": "Short lanyard", "p3": "Leaning out", "p4": "Swing into pole", "ph0": "Thrown from bucket", "ph0r": "Thrown toward the rim", "r1": "Free fall", "r2": "Swing drop", "r3": "D-ring drop before decel", "r4": "Anchor below D-ring", "hit": "STRIKE", "go": "Drop worker", "cut": "Cut out", "fallWrong": false, "squirrels": false};
 const CARDS=[
  {h:T.c1,t:T.c1t,i:[
   ["Before anyone climbs, or installs or removes equipment, the employer must make sure the pole or tower can take the added or unbalanced load. If it can't, it must be braced or otherwise supported so it doesn't fail.","1910.269(q)(1)(i)"],
@@ -466,6 +466,13 @@ const ro=new ResizeObserver(()=>{drawBg($('bg'));draw()});ro.observe(svg);
 const ps=$('ps'),pm=$('pm'),pbg=$('pbg');
 const VIEW=23,YC=14.5,HW=y=>.55-.15*Math.min(y,24)/24,G=32.2;
 let P={hy:10,anim:false,t:0,slide:0,done:false,prot:true,land:false};
+const SQS={pm:[],ps:[]},PV={};
+function sqSprite(x,y,ms,fl,t,i){const tw=Math.sin(t*18+i)*12;return`<g transform="translate(${x} ${y}) scale(${fl} 1)"><g transform="rotate(${tw} ${-ms*.35} ${-ms*.55})"><path d="M${-ms*.35} ${-ms*.55} C${-ms*1.7} ${-ms*.5} ${-ms*1.5} ${-ms*2.5} ${-ms*.45} ${-ms*2.1} C${-ms*.05} ${-ms*1.95} ${-ms*.2} ${-ms*1.55} ${-ms*.55} ${-ms*1.6}" fill="none" stroke="#7a4e2a" stroke-width="${ms*.55}" stroke-linecap="round"/></g><ellipse cx="0" cy="${-ms*.6}" rx="${ms*.62}" ry="${ms*.5}" fill="#8a5a32"/><ellipse cx="${ms*.18}" cy="${-ms*.5}" rx="${ms*.3}" ry="${ms*.32}" fill="#d8b48a"/><circle cx="${ms*.55}" cy="${-ms*1.15}" r="${ms*.34}" fill="#8a5a32"/><path d="M${ms*.42} ${-ms*1.42} l${ms*.06} ${-ms*.3} l${ms*.14} ${ms*.24}Z" fill="#8a5a32"/><circle cx="${ms*.68}" cy="${-ms*1.22}" r="${ms*.24}" fill="#ff2a2a" opacity=".4"/><circle cx="${ms*.68}" cy="${-ms*1.22}" r="${ms*.09}" fill="#ff3b3b"/><circle cx="${ms*.88}" cy="${-ms*1.0}" r="${ms*.08}" fill="#fff"/><circle cx="${ms*.8}" cy="${-ms*.88}" r="${ms*.06}" fill="#fff"/><path d="M${-ms*.25} 0 l${ms*.1} ${-ms*.25} M${ms*.3} 0 l${-ms*.05} ${-ms*.25}" stroke="#5d3a1d" stroke-width="${ms*.14}" stroke-linecap="round"/></g>`}
+function sqAttack(el,mode){if(!T.squirrels||!PV[el.id])return;const V=PV[el.id],arr=SQS[el.id]=[],bx=HW(3.25)+.5,isPm=el.id==='pm',g=isPm?gen:armGen;
+ for(let i=0;i<6;i++){const side=i%2?1:-1;arr.push({x:side<0?V.left-1-Math.random()*3:V.right+1+Math.random()*3,y:0,tx:bx+.7+Math.random()*3,ty:.3+Math.random()*.8,st:'run',t:0,i,fl:side<0?1:-1,d:Math.random()*.6})}
+ const t0=performance.now();let last=t0;const st=ts=>{if((isPm?gen:armGen)!==g)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;
+  arr.forEach(s=>{s.t+=dt;if(s.t<s.d)return;if(s.st==='run'){const dd=s.tx-s.x,stp=Math.sign(dd)*12*dt;s.fl=dd>0?1:-1;if(Math.abs(dd)<=Math.abs(stp)){s.x=s.tx;s.st='bite'}else{s.x+=stp;s.y=Math.abs(Math.sin(s.t*16))*.25}}else{s.y=s.ty+Math.abs(Math.sin(s.t*14+s.i))*.4;s.x=s.tx+Math.sin(s.t*9+s.i)*.2;if(Math.random()<.02)s.fl*=-1}});
+  pdraw(el,mode);if(ts-t0<7000)requestAnimationFrame(st)};requestAnimationFrame(st)}
 let parts=[],aparts=[],AF={on:false,land:false},APILL='',AMODE='quiz';
 let A={on:true,at:'below'},B={on:false,at:null},WS='below',hyArm=10.3,lost=false,won=false;
 function climber(q,X,Y,u,hy,pose){
@@ -502,7 +509,7 @@ function strap(X,Y,u,wy,hip,col,frd){
 }
 function pdraw(el,mode){
  const Wd=el.clientWidth,Hh=el.clientHeight;if(!Wd)return;const q=el.id;
- const u=(Hh*.95-10)/VIEW,X=x=>Wd*.42+x*u,Y=y=>Hh*.95-y*u;
+ const u=(Hh*.95-10)/VIEW,X=x=>Wd*.42+x*u,Y=y=>Hh*.95-y*u;PV[el.id]={left:-Wd*.42/u,right:Wd*.58/u};
  let o=`<defs><linearGradient id="${q}wd" x1="0" x2="1"><stop offset="0" style="stop-color:var(--wood3)"/><stop offset=".4" style="stop-color:var(--wood1)"/><stop offset="1" style="stop-color:var(--wood2)"/></linearGradient>
  <linearGradient id="${q}tor" x1="0" x2="1"><stop offset="0" style="stop-color:var(--shirt)"/><stop offset="1" style="stop-color:var(--shirt2)"/></linearGradient>
  <linearGradient id="${q}can" x1="0" x2="1"><stop offset="0" stop-color="#6f7882"/><stop offset=".35" stop-color="#c3cad2"/><stop offset="1" stop-color="#5d6670"/></linearGradient><radialGradient id="${q}gl"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.6"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></radialGradient>
@@ -536,9 +543,12 @@ function pdraw(el,mode){
  if(straps.length&&!P.land){const ly=hy>15?Y(hy-4.6):Y(hy+3.6);const lx=Math.min(X(HW(hy)+2.4),Wd-196);if(sA)o+=tag(lx,ly,'positioning strap','var(--strap)');if(sB)o+=tag(lx,ly+(sA?26:0),'fall restriction device','var(--frd)')}
  if(mode==='cut'&&(P.done||P.anim)&&P.prot){const y0=Y(10),y1=Y(P.hy),lx=X(-HW(10))-.9*u;o+=`<line x1="${lx}" x2="${lx}" y1="${y0}" y2="${y1}" style="stroke:var(--ff)" stroke-width="3"/><line x1="${lx-6}" x2="${lx+6}" y1="${y0}" y2="${y0}" style="stroke:var(--ff)" stroke-width="3"/><line x1="${lx-6}" x2="${lx+6}" y1="${y1}" y2="${y1}" style="stroke:var(--ff)" stroke-width="3"/><text x="${lx-10}" y="${(y0+y1)/2+4}" text-anchor="end" font-size="13" font-weight="800" style="fill:var(--ff)">${f(10-P.hy)}</text>`}
  const pill=(cx,cy,t,bg,fg)=>`<rect x="${cx-Math.max(54,t.length*6.5)}" y="${cy-20}" width="${Math.max(108,t.length*13)}" height="28" rx="14" style="fill:${bg}"/><text x="${cx}" y="${cy}" text-anchor="middle" font-size="15" font-weight="900" style="fill:${fg}">${t}</text>`;
- if(mode==='cut'&&P.land)o+=pill(X(HW(hy)+1.5),Y(1.5),T.hit,'var(--bad)','#fff');
+ const sq=SQS[el.id]||[];sq.forEach(s=>o+=sqSprite(X(s.x),Y(s.y),.8*u,s.fl,s.t,s.i));const biting=sq.some(s=>s.st==='bite');
+ if(biting)sq.forEach(s=>{if(s.st==='bite'&&Math.sin(s.t*7+s.i)>.6)o+=`<text x="${X(s.x)}" y="${Y(s.y+1.6)}" text-anchor="middle" font-size="${.5*u}" font-weight="900" fill="#ff3b3b">!</text>`});
+ if(biting&&(P.land&&mode==='cut'||AF.land&&mode==='arm'))o+=pill(X(HW(hy)+2.2),Y(4.2),'RABID SQUIRREL ATTACK','var(--bad)','#fff');
+ else if(mode==='cut'&&P.land)o+=pill(X(HW(hy)+1.5),Y(1.5),T.hit,'var(--bad)','#fff');
  if(mode==='arm'){const zx=w=>Math.max(6,X(-4.2)-w);o+=tag(zx(114),Y(YC+1.6),'above the arm','var(--accent)')+tag(zx(114),Y(YC-.8),'below the arm','var(--ink)')}
- if(mode==='arm'&&AF.land)o+=pill(X(HW(hy)+1.5),Y(1.5),T.hit,'var(--bad)','#fff');
+ if(mode==='arm'&&AF.land&&!biting)o+=pill(X(HW(hy)+1.5),Y(1.5),T.hit,'var(--bad)','#fff');
  if(mode==='arm'&&!AF.land&&(lost||APILL==='unprot'))o+=pill(X(-HW(hy)-3.2),Y(hy+1.5),'UNPROTECTED','var(--bad)','#fff');
  if(mode==='arm'&&APILL==='jam')o+=pill(X(-HW(hy)-3.2),Y(hy+1.5),'HUNG UP','var(--decel)','#111');
  if(mode==='arm'&&won)o+=pill(X(-HW(hy)-2.6),Y(hy+1.5),'CLEAN','var(--ok)','var(--onAccent)');
@@ -553,13 +563,13 @@ function readCut(){const prot=$('pA').checked||$('pB').checked;$('oS').textConte
  v.push(['','Inspect work-positioning equipment before use each day. If it isn\'t in safe working condition, don\'t use it.','1910.269(g)(2)(iv)(A)']);
  $('vds').innerHTML=v.map(([c,a,b])=>`<div class="vd ${c}">${a}<span class="cite">${b}</span></div>`).join('');
  phase(['Gaffs cut out','Sliding',prot?'Device grabs':'Hits the ground'],P.done?2:P.anim?(10-P.hy<.08?0:1):-1,P.done&&(!P.prot||10-P.hy>2))}
-function resetCut(){P={hy:10,anim:false,t:0,slide:0,done:false,prot:true,land:false};parts=[];readCut();pdraw(pm,'cut')}
+function resetCut(){P={hy:10,anim:false,t:0,slide:0,done:false,prot:true,land:false};parts=[];SQS.pm=[];readCut();pdraw(pm,'cut')}
 ['pA','pB','pS'].forEach(k=>$(k).oninput=()=>{gen++;clearTimeout(kickT);resetCut();kick()});
 function cutGo(){clearTimeout(kickT);resetCut();P.prot=$('pA').checked||$('pB').checked;P.slide=P.prot?+$('pS').value:10-3.25;P.anim=true;let last=performance.now();const g=++gen;
  const st=ts=>{if(g!==gen)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;P.t+=dt*($('slow').checked?.35:.8);let d=.5*G*P.t*P.t;
-  if(d>=P.slide){d=P.slide;P.anim=false;P.done=true;if(!P.prot){P.land=true;for(let i=0;i<30;i++)parts.push({x:HW(0)+1+Math.random()*3-1.2,y:.2,vx:(Math.random()-.5)*9,vy:1+Math.random()*4,l:1,k:'dust'})}P.hy=10-d;
+  if(d>=P.slide){d=P.slide;P.anim=false;P.done=true;if(!P.prot){P.land=true;setTimeout(()=>{if(g===gen)sqAttack(pm,'cut')},350);for(let i=0;i<30;i++)parts.push({x:HW(0)+1+Math.random()*3-1.2,y:.2,vx:(Math.random()-.5)*9,vy:1+Math.random()*4,l:1,k:'dust'})}P.hy=10-d;
    const t0=performance.now();let lt=t0;const tail=ts2=>{if(g!==gen)return;const d2=Math.min(.05,(ts2-lt)/1000);lt=ts2;tickParts(parts,d2,9);pdraw(pm,'cut');if(parts.length&&ts2-t0<1400)requestAnimationFrame(tail)};requestAnimationFrame(tail);
-   readCut();if($('live').checked)kickT=setTimeout(cutGo,1800);return}
+   readCut();if($('live').checked)kickT=setTimeout(cutGo,P.land&&T.squirrels?6500:1800);return}
   P.hy=10-d;for(let n=0;n<(Math.random()<.5?2:1);n++){const fy=P.hy-3.3;parts.push({x:HW(fy)+.15,y:fy,vx:1+Math.random()*4,vy:.5+Math.random()*3,l:1,k:'chip',r:Math.random()*180})}tickParts(parts,dt,25);pdraw(pm,'cut');readCut();requestAnimationFrame(st)};requestAnimationFrame(st)}
 let plog=[],hist=[],armGen=0;
 const onCount=()=>(A.on?1:0)+(B.on?1:0);
@@ -569,14 +579,14 @@ const STATES=[
  {A:{on:false,at:null},B:{on:true,at:'above'},WS:'below',hy:10.3},
  {A:{on:false,at:null},B:{on:true,at:'above'},WS:'above',hy:17.9},
  {A:{on:true,at:'above'},B:{on:true,at:'above'},WS:'above',hy:17.9}];
-function setState(i){const s=JSON.parse(JSON.stringify(STATES[i]));A=s.A;B=s.B;WS=s.WS;hyArm=s.hy;AF={on:false,land:false};aparts=[];APILL='';lost=false;won=i===4}
+function setState(i){const s=JSON.parse(JSON.stringify(STATES[i]));A=s.A;B=s.B;WS=s.WS;hyArm=s.hy;AF={on:false,land:false};aparts=[];APILL='';SQS.ps=[];lost=false;won=i===4}
 function pvd(list){$('pvds').innerHTML=list.map(([c,a,b])=>`<div class="vd ${c}">${a}${b?`<span class="cite">${b}</span>`:''}</div>`).join('')}
 function renderTie(){const n=onCount();$('tie').className='tie'+(n===0?' zero':n===1?' warn':'');
  $('tie').innerHTML=`<i class="${A.on?'on':''}"></i><i class="${B.on?'on':''}"></i> On the pole: ${n} device${n===1?'':'s'}${n===1?' (keep it on)':n===0?' (unprotected)':''}`}
 function animHy(to,ms,cb){const g=++armGen,h0=hyArm,t0=performance.now();const st=ts=>{if(g!==armGen)return;const k=Math.min(1,(ts-t0)/ms);hyArm=h0+(to-h0)*(1-Math.cos(k*Math.PI))/2;pdraw(ps,'arm');if(k<1)requestAnimationFrame(st);else cb&&cb()};requestAnimationFrame(st)}
 function fallOff(cb){const g=++armGen;A.on=false;B.on=false;renderTie();AF={on:true,land:false};const h0=hyArm,end=3.25;let t=0,last=performance.now();
  const st=ts=>{if(g!==armGen)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;t+=dt*.8;const d=.5*G*t*t;
-  if(h0-d<=end){hyArm=end;AF.land=true;for(let i=0;i<30;i++)aparts.push({x:HW(0)+1+Math.random()*3-1.2,y:.2,vx:(Math.random()-.5)*9,vy:1+Math.random()*4,l:1,k:'dust'});
+  if(h0-d<=end){hyArm=end;AF.land=true;setTimeout(()=>{if(g===armGen)sqAttack(ps,'arm')},350);for(let i=0;i<30;i++)aparts.push({x:HW(0)+1+Math.random()*3-1.2,y:.2,vx:(Math.random()-.5)*9,vy:1+Math.random()*4,l:1,k:'dust'});
    const t0=performance.now();let lt=t0;const tail=ts2=>{if(g!==armGen)return;const d2=Math.min(.05,(ts2-lt)/1000);lt=ts2;tickParts(aparts,d2,9);pdraw(ps,'arm');if(aparts.length&&ts2-t0<1400)requestAnimationFrame(tail)};requestAnimationFrame(tail);cb&&cb();return}
   hyArm=h0-d;pdraw(ps,'arm');requestAnimationFrame(st)};requestAnimationFrame(st)}
 function shake(){const s=$('ps');s.classList.remove('flash');void s.getBoundingClientRect();s.classList.add('flash')}
@@ -670,7 +680,7 @@ function chk(){if(WS==='above'&&A.on&&A.at==='above'){won=true;pvd([['ok','Above
 ['devA','devB'].forEach(id=>$(id).onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)act(b.dataset.a)});
 $('pclimb').onclick=climb;
 $('phint').onclick=()=>{const[k,m]=nextStep();pvd([['','Hint: '+m,'']]);document.querySelectorAll('#devA button,#devB button,#pclimb').forEach(b=>b.classList.toggle('flash',b.dataset.a===k||(k==='climb'&&b.id==='pclimb')))};
-$('pundo').onclick=()=>{if(!hist.length)return;armGen++;const s=JSON.parse(hist.pop());A=s.A;B=s.B;WS=s.WS;hyArm=s.hyArm;plog=s.plog;lost=false;won=false;AF={on:false,land:false};aparts=[];APILL='';pvd([['','Undone. Pick your next move.','']]);renderArm();pdraw(ps,'arm')};
+$('pundo').onclick=()=>{if(!hist.length)return;armGen++;const s=JSON.parse(hist.pop());A=s.A;B=s.B;WS=s.WS;hyArm=s.hyArm;plog=s.plog;lost=false;won=false;AF={on:false,land:false};aparts=[];APILL='';SQS.ps=[];pvd([['','Undone. Pick your next move.','']]);renderArm();pdraw(ps,'arm')};
 $('parst').onclick=resetArm;
 
 const SN=[['Straight onto the strap\'s webbing',0],['Onto another snaphook',0],['A D-ring that already has a snap on it',0],['A horizontal lifeline',0],['Anything that could push the keeper open',0],['An empty D-ring on your harness or belt',1]];
