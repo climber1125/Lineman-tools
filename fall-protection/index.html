@@ -101,10 +101,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     <div id="swc" style="display:grid;gap:12px">
     <div><b style="font-size:14px">Scenario</b><div class="seg" id="presets" style="margin-top:6px"></div></div>
     <label><b>Lanyard length <span id="oL"></span></b><input id="L" type="range" min="2" max="6" step="0.5" value="6"></label>
-    <label><b>Anchor height vs. D-ring <span id="oH"></span></b><input id="H" type="range" min="-5" max="5" step="0.5" value="3"></label>
-    <label><b>Sideways distance from anchor <span id="oD"></span></b><input id="D" type="range" min="0" max="6" step="0.25" value="0.5"></label>
+    <label><b>Lean out over the rim <span id="oLn"></span></b><input id="Lean" type="range" min="0" max="60" step="5" value="0"></label>
     <label class="chk"><input id="obOn" type="checkbox"> <b>Show obstruction (pole / structure)</b></label>
-    <label id="obWrap"><b>Obstruction position <span id="oX"></span></b><input id="X" type="range" min="-6" max="6" step="0.25" value="-1.5"></label>
+    <label id="obWrap"><b>Obstruction position <span id="oX"></span></b><input id="X" type="range" min="-6" max="6" step="0.25" value="-2"></label>
     </div>
     <div id="pcc" style="display:none;gap:12px">
     <label class="chk"><input id="pA" type="checkbox" checked> <b>Positioning strap on</b></label>
@@ -248,7 +247,7 @@ function drawBg(el){
 </script>
 <script>
 {
-const T={"c1": "Pole inspection", "c1t": "Before climbing: can the pole take the load?", "c2": "Pole testing", "c2t": "Methods from 1910.269 Appendix D", "c3": "Climbing and elevated work", "c3t": "When fall protection is required", "c4": "Personal fall arrest limits", "c4t": "1910.140 performance criteria", "c5": "Work positioning", "c5t": "Pole straps, fall restriction and snaphooks", "c6": "Swing and clearance", "c6t": "Appendix C guidance (non-mandatory)", "p1": "Anchor overhead", "p2": "Anchor level, worker offset", "p3": "Anchor below D-ring", "p4": "Swing into pole", "ph0": "Thrown from bucket", "r1": "Free fall", "r2": "Swing drop", "r3": "D-ring drop before decel", "r4": "Swing width", "hit": "STRIKE", "go": "Drop worker", "cut": "Cut out", "fallWrong": false};
+const T={"c1": "Pole inspection", "c1t": "Before climbing: can the pole take the load?", "c2": "Pole testing", "c2t": "Methods from 1910.269 Appendix D", "c3": "Climbing and elevated work", "c3t": "When fall protection is required", "c4": "Personal fall arrest limits", "c4t": "1910.140 performance criteria", "c5": "Work positioning", "c5t": "Pole straps, fall restriction and snaphooks", "c6": "Swing and clearance", "c6t": "Appendix C guidance (non-mandatory)", "p1": "Standing, 6 ft lanyard", "p2": "Short lanyard", "p3": "Leaning out", "p4": "Swing into pole", "ph0": "Thrown from bucket", "ph0r": "Thrown toward the rim", "r1": "Free fall", "r2": "Swing drop", "r3": "D-ring drop before decel", "r4": "Anchor below D-ring", "hit": "STRIKE", "go": "Drop worker", "cut": "Cut out", "fallWrong": false};
 const CARDS=[
  {h:T.c1,t:T.c1t,i:[
   ["Before anyone climbs, or installs or removes equipment, the employer must make sure the pole or tower can take the added or unbalanced load. If it can't, it must be braced or otherwise supported so it doesn't fail.","1910.269(q)(1)(i)"],
@@ -288,46 +287,57 @@ const CARDS=[
 document.getElementById('cards').innerHTML=CARDS.map(c=>`<article class="card"><h3>${c.h}</h3><p class="tag">${c.t}</p><ul>${c.i.map(([a,b])=>`<li>${a} <span class="c">${b}</span></li>`).join('')}</ul></article>`).join('');
 
 const PRE=[
- {n:T.p1,L:6,H:3,D:.5,ob:false,X:-1.5},
- {n:T.p2,L:6,H:0,D:4,ob:false,X:-1.5},
- {n:T.p3,L:6,H:-3,D:1,ob:false,X:-1.5},
- {n:T.p4,L:6,H:2,D:4.5,ob:true,X:-1.25}
+ {n:T.p1,L:6,lean:0,ob:false,X:-2},
+ {n:T.p2,L:3,lean:0,ob:false,X:-2},
+ {n:T.p3,L:6,lean:30,ob:false,X:-2},
+ {n:T.p4,L:6,lean:15,ob:true,X:-2}
 ];
 const $=id=>document.getElementById(id);
-const S={L:6,H:3,D:.5,ob:false,X:-1.5,sys:'pfas'};
+const S={L:6,lean:0,H:-1.5,D:2.9,ob:false,X:-2,sys:'pfas'};
+const BK={x0:.15,x1:2.35,rim:.35,bot:-2.85,xc:1.25},TE=.3;
 let anim=null,simT=0,last=0;
 $('presets').innerHTML=PRE.map((p,i)=>`<button data-i="${i}" aria-pressed="${i==0}">${p.n}</button>`).join('');
-$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[+b.dataset.i];Object.assign(S,{L:p.L,H:p.H,D:p.D,ob:p.ob,X:p.X});[...$('presets').children].forEach(x=>x.setAttribute('aria-pressed',x===b));stop();sync();kick()};
+$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[+b.dataset.i];Object.assign(S,{L:p.L,lean:p.lean,ob:p.ob,X:p.X});[...$('presets').children].forEach(x=>x.setAttribute('aria-pressed',x===b));stop();sync();kick()};
 $('sys').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sys=b.dataset.v;[...$('sys').children].forEach(x=>x.setAttribute('aria-pressed',x===b));
  const pos=S.sys==='pos';$('swc').style.display=pos?'none':'grid';$('pcc').style.display=pos?'grid':'none';$('s').style.display=pos?'none':'';$('pm').style.display=pos?'':'none';$('go').textContent=pos?T.cut:T.go;$('go2').textContent=pos?T.cut:T.go;
  gen++;clearTimeout(kickT);stop();if(pos)resetCut();else{calc();draw()}kick()};
-function clamp(){S.H=Math.max(-(S.L-.5),Math.min(S.L-.5,S.H));const dm=Math.sqrt(Math.max(0,S.L*S.L-S.H*S.H))-.05;S.D=Math.max(0,Math.min(dm,S.D))}
-function sync(){clamp();$('L').value=S.L;$('H').value=S.H;$('D').value=S.D;$('D').max=S.L;$('X').value=S.X;$('X').min=-S.L;$('X').max=S.L;$('obOn').checked=S.ob;$('obWrap').style.display=S.ob?'':'none';calc();draw()}
-['L','H','D','X'].forEach(k=>$(k).oninput=()=>{S[k]=+$(k).value;[...$('presets').children].forEach(x=>x.setAttribute('aria-pressed','false'));stop();sync();kick()});
+const pinOf=l=>{const a=l*Math.PI/180;return[BK.xc+1.75*Math.sin(a),-.32+1.75*Math.cos(a)]};
+function clamp(){while(S.lean>0&&Math.hypot(...pinOf(S.lean))>S.L-.05)S.lean-=5}
+function sync(){clamp();$('L').value=S.L;$('Lean').value=S.lean;$('X').value=S.X;$('X').min=-S.L;$('X').max=S.L;$('obOn').checked=S.ob;$('obWrap').style.display=S.ob?'':'none';calc();draw()}
+['L','Lean','X'].forEach(k=>$(k).oninput=()=>{S[k==='Lean'?'lean':k]=+$(k).value;[...$('presets').children].forEach(x=>x.setAttribute('aria-pressed','false'));stop();sync();kick()});
 $('obOn').onchange=()=>{S.ob=$('obOn').checked;stop();sync();kick()};
 const f=v=>(Math.round(v*10)/10).toFixed(1)+' ft';
 let R={};
 function calc(){
- const{L,H,D}=S,root=Math.sqrt(L*L-D*D);
+ {const pin=pinOf(S.lean),pe=[Math.max(pin[0]+.35,BK.x1+.55),pin[1]+.1];R.pin=pin;R.pe=pe;R.restr=S.L<Math.hypot(...pe)-.01;
+  if(R.restr){let lo=0,hi=1;for(let i=0;i<30;i++){const k=(lo+hi)/2,q=[pin[0]+(pe[0]-pin[0])*k,pin[1]+(pe[1]-pin[1])*k];if(Math.hypot(...q)>S.L)hi=k;else lo=k}R.hold=[pin[0]+(pe[0]-pin[0])*lo,pin[1]+(pe[1]-pin[1])*lo]}
+  S.D=pe[0];S.H=-pe[1]}
+ const{L,H,D}=S,root=Math.sqrt(Math.max(0,L*L-D*D));
  R.ff=Math.max(0,root-H);R.sd=L-root;R.th=Math.asin(D/L);R.total=R.ff+R.sd;R.root=root;
  R.hit=null;
- if(S.ob&&D>0){const xc=S.X+1.05; // worker center when body meets obstruction face (drawing widths)
+ if(S.ob&&D>0&&!R.restr){const xc=S.X+1.05; // worker center when body meets obstruction face (drawing widths)
   if(xc<D&&xc>-D)R.hit={th:Math.asin(Math.max(-1,Math.min(1,xc/L)))}}
  if(S.sys==='pos')return;
- $('oL').textContent=f(L);$('oH').textContent=(H>0?'+':'')+f(H)+(H>0?' above':H<0?' below':' level');$('oD').textContent=f(D);$('oX').textContent=(S.X>0?'+':'')+f(S.X);
+ $('oL').textContent=f(L);$('oLn').textContent=S.lean?`${S.lean}°, ${f(R.pin[0]-BK.xc)} out`:'standing';$('oX').textContent=(S.X>0?'+':'')+f(S.X);
  const lim=6,cite='1910.140(d)(2)(ii)';
  $('read').innerHTML=[
-  [T.r1,f(R.ff),`OSHA max ${lim} ft`],[T.r2,f(R.sd),'added by the swing'],
-  [T.r3,f(R.total),'+ up to 3.5 ft deceleration allowed'],[T.r4,f(D*2),'side to side, ideal swing']
+  [T.r1,R.restr?f(0):f(R.ff),R.restr?'held in the bucket':`OSHA max ${lim} ft`],[T.r2,R.restr?f(0):f(R.sd),'added by the swing'],
+  [T.r3,R.restr?f(0):f(R.total),'+ up to 3.5 ft deceleration allowed'],[T.r4,f(R.pin[1]),'boom-tip anchor sits below your D-ring']
  ].map(([k,v,n])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join('');
  const v=[];
- v.push(R.ff>lim?['bad',`Free fall of ${f(R.ff)} is over the ${lim} ft limit.`,cite]:['ok',`Free fall of ${f(R.ff)} is within the ${lim} ft limit.`,cite]);
- if(H<0)v.push(['bad','Anchor is below the harness connection. Tie-off should be at or above it.','App. C (n), non-mandatory']);
- if(S.ob)v.push(R.hit?['bad','The swing hits the obstruction.','App. C (p), non-mandatory: consider obstructions in the fall path']:['ok','The swing path misses the obstruction.','App. C (p)']);
- if(D>0)v.push(['',`Being ${f(D)} off to the side adds ${f(R.sd)} of swing drop and a ${f(D*2)} swing. Less offset, less swing.`,'App. C (p), non-mandatory: minimize exaggerated swinging']);
+ if(R.restr)v.push(['ok',`The ${f(L)} lanyard is too short to reach over the rim, so it keeps you in the bucket. That's travel restraint.`,'1910.269(g)(2)(iv)(C)(1): aerial lift, travel restraint or personal fall arrest']);
+ else v.push(R.ff>lim?['bad',`Free fall of ${f(R.ff)} is over the ${lim} ft limit.`,cite]:['ok',`Free fall of ${f(R.ff)} is within the ${lim} ft limit.`,cite]);
+ if(!R.restr)v.push(['',`The boom-tip anchor is ${f(R.pin[1])} below your D-ring, so you fall that much farther before the lanyard catches. Appendix C says tie-off should be at or above the harness connection.`,'App. C (n), non-mandatory']);
+ v.push(['','In an aerial lift, use a travel restraint system or a personal fall arrest system.','1910.269(g)(2)(iv)(C)(1)']);
+ if(S.ob&&!R.restr)v.push(R.hit?['bad','The swing hits the obstruction.','App. C (p), non-mandatory: consider obstructions in the fall path']:['ok','The swing path misses the obstruction.','App. C (p)']);
+ if(!R.restr)v.push(['',`Going over the rim ${f(D)} out from the anchor adds ${f(R.sd)} of swing drop and a ${f(D*2)} swing. Less offset, less swing.`,'App. C (p), non-mandatory: minimize exaggerated swinging']);
  $('vds').innerHTML=v.map(([c,a,b])=>`<div class="vd ${c}">${a}<span class="cite">${b}</span></div>`).join('');
 }
-function pos(t){ // returns D-ring position relative to anchor (ft, y up) and phase
+function pos(t){
+ if(R.restr){const end=R.hold;if(t<TE){const k=t/TE;return{x:R.pin[0]+(end[0]-R.pin[0])*k,y:R.pin[1]+(end[1]-R.pin[1])*k+Math.sin(Math.PI*k)*.25,ph:-2,k}}return{x:end[0],y:end[1],ph:4}}
+ if(t<TE){const k=t/TE;return{x:R.pin[0]+(R.pe[0]-R.pin[0])*k,y:R.pin[1]+(R.pe[1]-R.pin[1])*k+Math.sin(Math.PI*k)*.6,ph:-2,k}}
+ return pos2(t-TE)}
+function pos2(t){
  const g=32.2,{L,H,D}=S;const yT=-R.root;const tf=Math.sqrt(2*R.ff/g);
  if(t<tf)return{x:D,y:-H-.5*g*t*t,ph:0};
  const w=Math.sqrt(g/L),tt=t-tf;
@@ -344,7 +354,7 @@ function draw(){
  const{L,H,D}=S;const span=L*2+3;const sc=Math.min(W/span,(Hh-34)/(Math.max(0,-H)+2.9+L+4.2));
  const ax=W/2,ay=22+sc*(Math.max(0,-H)+2.9);
  const X=x=>ax+x*sc,Y=y=>ay-y*sc,u=sc;
- const p=(anim||frozen)?pos(simT):{x:D,y:-H,ph:-1};
+ const p=(anim||frozen)?pos(simT):{x:R.pin[0],y:R.pin[1],ph:-1};const inB=p.ph===-1||p.ph===4||(p.ph===-2&&p.k<.45);
  if(anim&&p.ph!==3){trail.push([p.x,p.y]);if(trail.length>16)trail.shift()}else if(!anim&&!frozen)trail=[];
  let sx=0,sy=0;if(p.ph===3&&hitAt){const k=Math.max(0,1-(performance.now()-hitAt)/450);sx=Math.sin(performance.now()/18)*7*k;sy=Math.cos(performance.now()/23)*4*k}
  let o=`<defs>
@@ -365,43 +375,37 @@ function draw(){
  if(S.ob){const px=X(S.X),pw=.9*u;let g='';for(let i=0;i<6;i++){const gx=px-pw*.35+rnd(i+200)*pw*.7;g+=`<path d="M${gx} 0 Q${gx+3} ${Hh*.3} ${gx-2} ${Hh*.6} T${gx+1} ${Hh}" fill="none" stroke="var(--wood3)" stroke-width="1" opacity=".55"/>`}
   o+=`<g filter="url(#sh)"><rect x="${px-pw/2}" y="0" width="${pw}" height="${Hh}" fill="url(#wood)"/>${g}<circle cx="${px}" cy="${Y(-2)}" r="${.12*u}" fill="#3a3f45"/><circle cx="${px}" cy="${Y(-4.5)}" r="${.12*u}" fill="#3a3f45"/></g>
   <rect x="${px-44}" y="${Hh-30}" width="88" height="22" rx="11" fill="var(--panel)" opacity=".9"/><text x="${px}" y="${Hh-14}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">obstruction</text>`}
- // bucket truck: steep boom up from the truck, insulated upper boom, rotator at the tip, side-mounted bucket on a mounting arm
- const ek=(anim||frozen)?Math.min(1,simT/.28):0,tipDeg=-38*ek;
- const bxw=D,rimY=-H-1.2,botY=-H-4.45,bw2=1.1;
- const bdx=-.5,bdy=-1,bl=Math.hypot(bdx,bdy),ux=bdx/bl,uy=bdy/bl,blen=L+14,ins=5.2;
- const P_=(k)=>[X(ux*k),Y(uy*k)],e0=P_(.3),e1=P_(ins),e2=P_(blen),bwid=.78*u,nx=-uy,ny=ux,ang2=Math.atan2(-(uy),ux)*180/Math.PI;
- const seg=(p0,p1,w,fill)=>{const hx=nx*w/2,hy=-ny*w/2;return`<path d="M${p0[0]+hx} ${p0[1]+hy} L${p1[0]+hx} ${p1[1]+hy} L${p1[0]-hx} ${p1[1]-hy} L${p0[0]-hx} ${p0[1]-hy} Z" style="fill:${fill}"/>`};
- o+=`<g filter="url(#sh)">${seg(e1,e2,bwid*1.12,'var(--boom)')}<line x1="${e1[0]}" y1="${e1[1]}" x2="${e2[0]}" y2="${e2[1]}" stroke="#000" stroke-opacity=".18" stroke-width="${bwid*.25}"/>
- ${seg(e0,e1,bwid,'var(--boom2)')}<line x1="${e0[0]+nx*bwid*.3}" y1="${e0[1]-ny*bwid*.3}" x2="${e1[0]+nx*bwid*.3}" y2="${e1[1]-ny*bwid*.3}" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
- <rect x="${e1[0]-bwid*.62}" y="${e1[1]-bwid*.2}" width="${bwid*1.24}" height="${bwid*.4}" fill="#2b2b2b" transform="rotate(${-ang2+90} ${e1[0]} ${e1[1]})"/>
- <text x="${(e0[0]+e1[0])/2}" y="${(e0[1]+e1[1])/2}" font-size="${Math.max(9,.3*u)}" font-weight="900" fill="#c0261d" text-anchor="middle" dominant-baseline="middle" transform="rotate(${-ang2+180} ${(e0[0]+e1[0])/2} ${(e0[1]+e1[1])/2})">DIELECTRIC</text>
- <circle cx="${X(0)}" cy="${Y(0)}" r="${.55*u}" fill="#55606c"/><circle cx="${X(0)}" cy="${Y(0)}" r="${.38*u}" fill="#7d8894"/></g>`;
- const mx0=bxw-bw2-.12,armY=Math.min(0,rimY+.1);
- const bucketBack=`<g transform="rotate(${tipDeg} ${X(0)} ${Y(0)})" filter="url(#sh)">
-  <path d="M${X(0)} ${Y(0)} L${X(mx0>.3?mx0:Math.max(mx0,-.2))} ${Y(armY)}" stroke="#66717d" stroke-width="${.42*u}" stroke-linecap="square"/>
-  <rect x="${X(mx0-.12)}" y="${Y(rimY+.15)}" width="${.3*u}" height="${1.7*u}" fill="#66717d"/><circle cx="${X(mx0+.03)}" cy="${Y(rimY-.25)}" r="${.07*u}" fill="#2b2b2b"/><circle cx="${X(mx0+.03)}" cy="${Y(rimY-1.2)}" r="${.07*u}" fill="#2b2b2b"/>
-  <rect x="${X(bxw-bw2+.1)}" y="${Y(rimY)}" width="${(bw2*2-.2)*u}" height="${.9*u}" fill="#111"/></g>`;
- const bucketFront=`<g transform="rotate(${tipDeg} ${X(0)} ${Y(0)})" filter="url(#sh)">
-  <path d="M${X(bxw-bw2)} ${Y(rimY)} H${X(bxw+bw2)} V${Y(botY+.25)} Q${X(bxw+bw2)} ${Y(botY)} ${X(bxw+bw2-.25)} ${Y(botY)} H${X(bxw-bw2+.25)} Q${X(bxw-bw2)} ${Y(botY)} ${X(bxw-bw2)} ${Y(botY+.25)} Z" fill="var(--bucket)"/>
-  <path d="M${X(bxw+bw2-.18)} ${Y(rimY-.3)} V${Y(botY+.3)}" stroke="#000" stroke-opacity=".18" stroke-width="${.2*u}"/><path d="M${X(bxw-bw2+.2)} ${Y(rimY-.3)} V${Y(botY+.3)}" stroke="#fff" stroke-opacity=".35" stroke-width="${.14*u}" stroke-linecap="round"/>
-  <rect x="${X(bxw-bw2-.1)}" y="${Y(rimY+.14)}" width="${(bw2*2+.2)*u}" height="${.28*u}" rx="${.1*u}" fill="#1a1a1a"/>
-  <rect x="${X(bxw+bw2-.75)}" y="${Y(botY+1.15)}" width="${.55*u}" height="${.16*u}" rx="${.05*u}" fill="#1a1a1a" opacity=".75"/>
-  <rect x="${X(bxw-.62)}" y="${Y(rimY-1.05)}" width="${1.24*u}" height="${.5*u}" rx="3" fill="#fff"/><rect x="${X(bxw-.62)}" y="${Y(rimY-1.05)}" width="${1.24*u}" height="${.17*u}" rx="3" fill="#c0261d"/>
-  <text x="${X(bxw)}" y="${Y(rimY-1.05)+.14*u}" text-anchor="middle" font-size="${Math.max(7,.15*u)}" font-weight="900" fill="#fff">DANGER</text><text x="${X(bxw)}" y="${Y(rimY-1.05)+.42*u}" text-anchor="middle" font-size="${Math.max(6,.12*u)}" font-weight="800" fill="#111">STAY CLEAR</text>
-  <path d="M${X(bxw+bw2)} ${Y(rimY-.35)} h${.32*u} v${.9*u} q0 ${.15*u} ${-.15*u} ${.15*u} h${-.17*u}Z" fill="#5a3b1e"/><path d="M${X(bxw+bw2+.08)} ${Y(rimY-.35)} v${-.3*u}" stroke="#9aa3ad" stroke-width="${.06*u}"/></g>`;
+ // articulating bucket truck: upper boom comes in from the left to the boom tip; bucket mounts straight on the tip
+ const BW=.78*u,seg=(x0,y0,x1,y1,w,fill)=>{const a=Math.atan2(Y(y1)-Y(y0),X(x1)-X(x0)),hx=Math.sin(a)*w/2,hy=-Math.cos(a)*w/2;return`<path d="M${X(x0)+hx} ${Y(y0)+hy} L${X(x1)+hx} ${Y(y1)+hy} L${X(x1)-hx} ${Y(y1)-hy} L${X(x0)-hx} ${Y(y0)-hy} Z" style="fill:${fill}"/>`};
+ const ex=-10,ey=-1.6,lx=ex+5.5,ly=-L-12;
+ o+=`<g filter="url(#sh)">${seg(ex,ey,lx,ly,BW*1.15,'var(--boom)')}<circle cx="${X(ex)}" cy="${Y(ey)}" r="${BW*.75}" fill="#7d8894"/><circle cx="${X(ex)}" cy="${Y(ey)}" r="${BW*.35}" fill="#55606c"/>
+ ${seg(ex,ey,-4.2,-.55,BW,'var(--boom)')}${seg(-4.2,-.55,-.35,-.05,BW,'var(--boom2)')}
+ <path d="M${X(-4.2)} ${Y(-.55)-BW/2} L${X(-4.2)} ${Y(-.55)+BW/2}" stroke="#2b2b2b" stroke-width="${.25*u}"/>
+ <text x="${X(-2.3)}" y="${Y(-.3)}" font-size="${Math.max(9,.3*u)}" font-weight="900" fill="#c0261d" text-anchor="middle" dominant-baseline="middle" transform="rotate(${Math.atan2(Y(-.05)-Y(-.55),X(-.35)-X(-4.2))*180/Math.PI} ${X(-2.3)} ${Y(-.3)})">DIELECTRIC</text>
+ <rect x="${X(-.45)}" y="${Y(.55)}" width="${.6*u}" height="${1.75*u}" rx="${.08*u}" fill="#5d6874"/><rect x="${X(-.38)}" y="${Y(.45)}" width="${.46*u}" height="${.5*u}" fill="#7d8894"/>
+ <path d="M${X(-.15)} ${Y(-1.2)} L${X(-1.2)} ${Y(-.4)}" stroke="#9aa3ad" stroke-width="${.12*u}" stroke-linecap="round"/></g>`;
+ const bucketBack=`<rect x="${X(BK.x0+.1)}" y="${Y(BK.rim)}" width="${(BK.x1-BK.x0-.2)*u}" height="${.9*u}" fill="#111"/>`;
+ const bucketFront=`<g filter="url(#sh)"><path d="M${X(BK.x0)} ${Y(BK.rim)} H${X(BK.x1)} V${Y(BK.bot+.25)} Q${X(BK.x1)} ${Y(BK.bot)} ${X(BK.x1-.25)} ${Y(BK.bot)} H${X(BK.x0+.25)} Q${X(BK.x0)} ${Y(BK.bot)} ${X(BK.x0)} ${Y(BK.bot+.25)} Z" fill="var(--bucket)"/>
+  <path d="M${X(BK.x1-.18)} ${Y(BK.rim-.3)} V${Y(BK.bot+.3)}" stroke="#000" stroke-opacity=".18" stroke-width="${.2*u}"/><path d="M${X(BK.x0+.25)} ${Y(BK.rim-.3)} V${Y(BK.bot+.3)}" stroke="#fff" stroke-opacity=".35" stroke-width="${.14*u}" stroke-linecap="round"/>
+  <rect x="${X(BK.x0-.1)}" y="${Y(BK.rim+.14)}" width="${(BK.x1-BK.x0+.2)*u}" height="${.28*u}" rx="${.1*u}" fill="#1a1a1a"/>
+  <rect x="${X(BK.x1-.75)}" y="${Y(BK.bot+1.15)}" width="${.55*u}" height="${.16*u}" rx="${.05*u}" fill="#1a1a1a" opacity=".75"/>
+  <rect x="${X(BK.xc-.62)}" y="${Y(BK.rim-1.05)}" width="${1.24*u}" height="${.5*u}" rx="3" fill="#fff"/><rect x="${X(BK.xc-.62)}" y="${Y(BK.rim-1.05)}" width="${1.24*u}" height="${.17*u}" rx="3" fill="#c0261d"/>
+  <text x="${X(BK.xc)}" y="${Y(BK.rim-1.05)+.14*u}" text-anchor="middle" font-size="${Math.max(7,.15*u)}" font-weight="900" fill="#fff">DANGER</text><text x="${X(BK.xc)}" y="${Y(BK.rim-1.05)+.42*u}" text-anchor="middle" font-size="${Math.max(6,.12*u)}" font-weight="800" fill="#111">STAY CLEAR</text>
+  <path d="M${X(BK.x1)} ${Y(BK.rim-.35)} h${.32*u} v${.9*u} q0 ${.15*u} ${-.15*u} ${.15*u} h${-.17*u}Z" fill="#5a3b1e"/>
+  <rect x="${X(BK.x0-.1)}" y="${Y(BK.rim-.2)}" width="${.3*u}" height="${1.4*u}" fill="#5d6874"/><circle cx="${X(BK.x0+.05)}" cy="${Y(BK.rim-.45)}" r="${.07*u}" fill="#2b2b2b"/><circle cx="${X(BK.x0+.05)}" cy="${Y(BK.rim-1.3)}" r="${.07*u}" fill="#2b2b2b"/></g>`;
  o+=bucketBack;
  // deceleration band
  o+=`<rect x="${X(-L)}" y="${Y(-L)}" width="${2*L*u}" height="${3.5*u}" style="fill:var(--decel)" opacity=".16"/><rect x="${X(-L)}" y="${Y(-L)}" width="${2*L*u}" height="${3.5*u}" fill="url(#hz)" opacity=".22"/><line x1="${X(-L)}" x2="${X(L)}" y1="${Y(-L)}" y2="${Y(-L)}" style="stroke:var(--decel)" stroke-width="2"/>
  <text x="${X(-L)+8}" y="${Y(-L-3.5)-8}" font-size="12.5" font-weight="700" fill="var(--ink)">deceleration up to 3.5 ft</text>`;
  // paths
  const a0=-R.th,a1=R.th;let d='';for(let i=0;i<=48;i++){const a=a0+(a1-a0)*i/48;d+=(i?'L':'M')+X(L*Math.sin(a))+' '+Y(-L*Math.cos(a))}
- o+=`<path d="${d}" fill="none" stroke="var(--arc)" stroke-width="3" stroke-dasharray="8 7" opacity=".9"/>`;
- if(R.ff>.05)o+=`<line x1="${X(D)}" y1="${Y(-H)}" x2="${X(D)}" y2="${Y(-R.root)}" stroke="var(--ff)" stroke-width="3.5" stroke-dasharray="4 5"/><path d="M${X(D)-6} ${Y(-R.root)-9} L${X(D)} ${Y(-R.root)} L${X(D)+6} ${Y(-R.root)-9}" fill="none" stroke="var(--ff)" stroke-width="3"/><text x="${X(D)-2.4*u}" y="${Y(-(H+R.root)/2)-1.2*u}" text-anchor="end" font-size="12.5" font-weight="700" fill="var(--ff)">free fall</text>`;
+ if(!R.restr)o+=`<path d="${d}" fill="none" stroke="var(--arc)" stroke-width="3" stroke-dasharray="8 7" opacity=".9"/>`;
+ if(!R.restr&&R.ff>.05)o+=`<line x1="${X(D)}" y1="${Y(-H)}" x2="${X(D)}" y2="${Y(-R.root)}" stroke="var(--ff)" stroke-width="3.5" stroke-dasharray="4 5"/><path d="M${X(D)-6} ${Y(-R.root)-9} L${X(D)} ${Y(-R.root)} L${X(D)+6} ${Y(-R.root)-9}" fill="none" stroke="var(--ff)" stroke-width="3"/><text x="${X(D)+.5*u}" y="${Y(-(H+R.root)/2)+.8*u}" text-anchor="start" font-size="12.5" font-weight="700" fill="var(--ff)">free fall</text>`;
  // trail
  trail.forEach(([tx,ty],i)=>{const a=(i+1)/trail.length;o+=`<circle cx="${X(tx)}" cy="${Y(ty)}" r="${.55*u*a}" fill="var(--arc)" opacity="${a*.35}"/><circle cx="${X(tx)}" cy="${Y(ty)-1.75*u}" r="${.42*u*a}" fill="var(--arc)" opacity="${a*.2}"/>`});
  // start ghost
- o+=`<circle cx="${X(D)}" cy="${Y(-H)}" r="${.3*u}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 3" opacity=".7"/>`;
- let ghostS='';if(!anim&&!frozen&&(D>0||R.ff>0)){const ex=R.hit?L*Math.sin(R.hit.th):0,ey=R.hit?-L*Math.cos(R.hit.th):-L;ghostS+=`<circle cx="${X(ex)}" cy="${Y(ey)}" r="${.55*u}" fill="none" stroke="${R.hit?'var(--bad)':'var(--accent)'}" stroke-width="2.5" stroke-dasharray="4 4"/><rect x="${X(ex)-50}" y="${Y(ey)+.55*u+1}" width="100" height="21" rx="10.5" fill="var(--panel)" opacity=".92"/><text x="${X(ex)}" y="${Y(ey)+.55*u+16}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${R.hit?'var(--bad)':'var(--ink)'}">${R.hit?'strike here':'lowest point'}</text>`}
+ if(!R.restr)o+=`<circle cx="${X(D)}" cy="${Y(-H)}" r="${.3*u}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 3" opacity=".7"/>`;
+ let ghostS='';if(!anim&&!frozen&&!R.restr){const ex=R.hit?L*Math.sin(R.hit.th):0,ey=R.hit?-L*Math.cos(R.hit.th):-L;ghostS+=`<circle cx="${X(ex)}" cy="${Y(ey)}" r="${.55*u}" fill="none" stroke="${R.hit?'var(--bad)':'var(--accent)'}" stroke-width="2.5" stroke-dasharray="4 4"/><rect x="${X(ex)-50}" y="${Y(ey)+.55*u+1}" width="100" height="21" rx="10.5" fill="var(--panel)" opacity=".92"/><text x="${X(ex)}" y="${Y(ey)+.55*u+16}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${R.hit?'var(--bad)':'var(--ink)'}">${R.hit?'strike here':'lowest point'}</text>`}
  // lanyard webbing + shock pack
  const dx=p.x,dy=p.y,dist=Math.hypot(dx,dy),taut=dist>=L-.02;let lp;
  if(taut)lp=`M${X(0)} ${Y(0)} L${X(dx)} ${Y(dy)}`;else{const mx=dx/2,my=dy/2-(L-dist)*.55;lp=`M${X(0)} ${Y(0)} Q${X(mx)} ${Y(my)} ${X(dx)} ${Y(dy)}`}
@@ -409,10 +413,11 @@ function draw(){
  const la=Math.atan2(Y(dy)-Y(0),X(dx)-X(0))*180/Math.PI,kx=X(dx*.82),ky=taut?Y(dy*.82):Y(dy*.82)+(L-dist)*.1*u;
  o+=`<g transform="translate(${kx} ${ky}) rotate(${la})" filter="url(#sh)"><rect x="${-.45*u}" y="${-.2*u}" width="${.9*u}" height="${.4*u}" rx="${.12*u}" fill="var(--pack)"/><rect x="${-.3*u}" y="${-.2*u}" width="${.12*u}" height="${.4*u}" fill="#000" opacity=".25"/></g>`;
  o+=`<circle cx="${X(0)}" cy="${Y(0)}" r="${.9*u}" fill="url(#glow)"/><circle cx="${X(0)}" cy="${Y(0)}" r="${.2*u}" fill="none" stroke="#c9d1db" stroke-width="${.09*u}"/><circle cx="${X(0)}" cy="${Y(0)}" r="5" fill="var(--accent)"/>
- <rect x="${X(0)+12}" y="${Y(0)-30}" width="64" height="22" rx="11" fill="var(--panel)" opacity=".92"/><text x="${X(0)+44}" y="${Y(0)-14}" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ink)">anchor</text>`;
+ <rect x="${X(0)-.6*u-64}" y="${Y(0)-.9*u-22}" width="64" height="22" rx="11" fill="var(--panel)" opacity=".92"/><text x="${X(0)-.6*u-32}" y="${Y(0)-.9*u-6}" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ink)">anchor</text>`;
+ if(!inB)o+=bucketFront;
  // worker
- const ang=taut?Math.atan2(dx,-dy):0,deg=-ang*180/Math.PI*.6,bx=X(dx),bysw=Y(dy);
- const fall=p.ph===0,lg=taut?Math.sin(simT*6)*.15:0;
+ const ang=taut?Math.atan2(dx,-dy):0,deg=p.ph===-1?S.lean:p.ph===4?S.lean+18:p.ph===-2?S.lean*(1-p.k):-ang*180/Math.PI*.6,bx=X(dx),bysw=Y(dy);
+ const fall=p.ph===0||(p.ph===-2&&!R.restr),lg=taut?Math.sin(simT*6)*.15:0;
  const arm=(s)=>fall?`M${s*.45*u} ${-.85*u} Q${s*.9*u} ${-1.6*u} ${s*.75*u} ${-2.4*u}`:`M${s*.45*u} ${-.85*u} Q${s*.75*u} ${.0*u} ${s*.62*u} ${.85*u}`;
  const hand=(s)=>fall?[s*.75*u,-2.4*u]:[s*.62*u,.85*u];
  const leg=(s,b)=>`M${s*.2*u} ${1.0*u} Q${(s*.32+b)*u} ${2.2*u} ${(s*.25+b*.6)*u} ${3.3*u}`;
@@ -430,7 +435,7 @@ function draw(){
  <path d="M${-.52*u} ${-1.9*u} Q${-.5*u} ${-2.62*u} 0 ${-2.62*u} Q${.5*u} ${-2.62*u} ${.52*u} ${-1.9*u} Z" fill="var(--hat)"/><path d="M${-.52*u} ${-1.9*u} Q${-.5*u} ${-2.62*u} 0 ${-2.62*u} Q${.5*u} ${-2.62*u} ${.52*u} ${-1.9*u} Z" fill="url(#hatg)"/>
  <rect x="${-.62*u}" y="${-1.96*u}" width="${1.36*u}" height="${.13*u}" rx="${.06*u}" fill="var(--hat)"/><path d="M0 ${-2.6*u} L0 ${-1.95*u}" stroke="#000" stroke-opacity=".15" stroke-width="${.08*u}"/>
  </g></g>`;
- o+=bucketFront+ghostS;
+ if(inB)o+=bucketFront;o+=ghostS;if(R.restr&&!anim&&!frozen){const hx=R.hold[0],hy=R.hold[1];o+=`<circle cx="${X(hx)}" cy="${Y(hy)}" r="${.45*u}" fill="none" stroke="var(--ok)" stroke-width="2.5" stroke-dasharray="4 4"/><rect x="${X(hx)+.6*u}" y="${Y(hy)-11}" width="112" height="21" rx="10.5" fill="var(--panel)" opacity=".92"/><text x="${X(hx)+.6*u+56}" y="${Y(hy)+4}" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ink)">lanyard stops you</text>`}
  if(p.ph===3){const cxh=bx-.6*u;let st='';for(let i=0;i<16;i++){const a=i/16*Math.PI*2,r=(i%2?.45:1.1)*u;st+=(i?'L':'M')+(cxh+Math.cos(a)*r)+' '+(bysw+Math.sin(a)*r)}
   o+=`<path d="${st}Z" fill="var(--bad)" opacity=".85"/><rect x="${bx-52}" y="${bysw-2.9*u-34}" width="104" height="28" rx="14" fill="var(--bad)"/><text x="${bx}" y="${bysw-2.9*u-14}" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">${T.hit}</text>`}
  sparks.forEach(q=>{o+=`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="${2+q.l*2.5}" fill="${q.vx>0?'var(--accent)':'#ffd166'}" opacity="${Math.max(0,q.l)}"/>`});
@@ -443,10 +448,11 @@ function spawnSparks(x,y){for(let i=0;i<26;i++){const a=Math.random()*Math.PI*2,
 function tickParts(arr,dt,g){for(const q of arr){q.vy-=g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt*1.6}for(let i=arr.length-1;i>=0;i--)if(arr[i].l<=0)arr.splice(i,1)}
 function phase(names,idx,bad){const h=names.map((n,i)=>`<span class="ph ${i<idx?'on':i===idx?(i===names.length-1?(bad?'bad':'good'):'now'):''}">${n}</span>`).join('');if(h!==lastPh){$('phz').innerHTML=h;lastPh=h}}
 function swingPhase(){if(S.sys!=='pfas')return;const p=(anim||frozen)?pos(simT):{ph:-1};const end=R.hit?'Strike':'Comes to rest';
- const idx=p.ph===0?0:p.ph===1?2:(p.ph===3||p.ph===2)?3:-1;phase([T.ph0,'Lanyard catches','Swinging',end],idx,R.hit||R.ff>6)}
+ if(R.restr){phase([T.ph0r,'Lanyard holds you in'],p.ph===-2?0:p.ph===4?1:-1,false);return}
+ const idx=(p.ph===-2||p.ph===0)?0:p.ph===1?2:(p.ph===3||p.ph===2)?3:-1;phase([T.ph0,'Lanyard catches','Swinging',end],idx,R.hit||R.ff>6)}
 function step(ts){if(!anim)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;const p=pos(simT);
  if(p.ph===3){if(!hitAt){hitAt=performance.now();spawnSparks(p.x-.6,p.y)}tickParts(sparks,dt,20);draw();swingPhase();if(performance.now()-hitAt>500){anim=null;frozen=true;draw();done()}else requestAnimationFrame(step);return}
- simT+=dt*($('slow').checked?.35:1);draw();swingPhase();if(p.ph===2){anim=null;frozen=true;done();return}requestAnimationFrame(step)}
+ simT+=dt*($('slow').checked?.35:1);draw();swingPhase();if(p.ph===2||p.ph===4){anim=null;frozen=true;draw();done();return}requestAnimationFrame(step)}
 function done(){swingPhase();if($('live').checked){clearTimeout(kickT);kickT=setTimeout(go,1500)}}
 function stop(){anim=null;frozen=false;simT=0;hitAt=0;trail=[];sparks=[];draw();swingPhase()}
 function go(){clearTimeout(kickT);simT=0;hitAt=0;trail=[];sparks=[];frozen=false;anim=true;last=performance.now();requestAnimationFrame(step)}
