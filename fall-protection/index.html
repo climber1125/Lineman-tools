@@ -17,7 +17,7 @@
 --grid:light-dark(#edf1f6,#182a45);--struct:light-dark(#6b4a2b,#9c7146);--obs:light-dark(#8a6a48,#7a5c3d);--arc:light-dark(#2d6cdf,#6fa3ff);--ff:light-dark(#d9570b,#ff8a3d);
 --decel:light-dark(#f2c14e,#a07c1f);--lan:light-dark(#1d2b3f,#cfd8e4);--limb:light-dark(#2f3e52,#9fb0c6);--shirt:light-dark(#3d5a80,#5b7fae);--skin:#e0b48c;--hat:#f5f7fa;
 --sky1:light-dark(#9cc8ee,#071327);--sky2:light-dark(#e9f3fb,#1d3456);--cloud:light-dark(#ffffff,#2b4266);--scenery:light-dark(#5d7187,#4d6688);--stars:0;
---wood1:#a87b4f;--wood2:#6e4b2c;--wood3:#4c321c;--strap:#f2a516;--pack:#1d2b3f;--shirt2:light-dark(#2c4566,#466a99);--pants:#2b3a4f;--harness:#f2b416;--glove:#c9a36b;--frd:#d9302c;--ins:#9fc4d8;
+--wood1:#a87b4f;--wood2:#6e4b2c;--wood3:#4c321c;--strap:#f2a516;--pack:#1d2b3f;--shirt2:light-dark(#2c4566,#466a99);--pants:#2b3a4f;--harness:#f2b416;--glove:#c9a36b;--frd:#d9302c;--ins:#9fc4d8;--rim:#ffffff;--rimo:0;--skull:0;--grass:#5f8a3a;
 --bad:light-dark(#c0261d,#ff6b5e);--badBg:light-dark(#fdecea,#3a1717);--badInk:light-dark(#7d1610,#ffd2cd);--ok:light-dark(#1f7a45,#4fd18b);--okBg:light-dark(#e8f6ee,#0f2e1e);--okInk:light-dark(#145230,#c9f2da)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -45,6 +45,7 @@ header .back{flex-basis:100%;color:inherit;font-weight:700;text-decoration:none;
 @media(max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}}
 .stage{background:var(--sky2);border:1px solid var(--line);border-radius:var(--rad);position:relative;min-height:420px;height:min(62vh,560px);overflow:hidden}
 .stage svg{position:absolute;inset:0;width:100%;height:100%}
+.fog{animation:fogd 16s ease-in-out infinite alternate}.fog.f2{animation-duration:23s;animation-direction:alternate-reverse}@keyframes fogd{from{transform:translateX(-50px)}to{transform:translateX(50px)}}
 .tw{animation:tw 3s ease-in-out infinite}@keyframes tw{50%{opacity:.15}}
 .ff{transform-box:fill-box;animation:ffl 6s ease-in-out infinite}@keyframes ffl{0%,100%{transform:translate(0,0);opacity:.25}50%{transform:translate(14px,-20px);opacity:1}}
 .ctl{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:16px;display:grid;gap:12px}
@@ -186,7 +187,7 @@ function drawBg(el){
  for(let k=0;k<2;k++){const yy=by-Hh*.22*.78+4;const xs=[-.2,...tw,1.2].map(t=>W*t);for(let j=0;j<xs.length-1;j++){const xa=xs[j]+(k?Hh*.066:-Hh*.066),xb=xs[j+1]+(k?Hh*.066:-Hh*.066);sce+=`<path d="M${xa} ${yy} Q${(xa+xb)/2} ${yy+Hh*.05} ${xb} ${yy}" fill="none" stroke="var(--scenery)" stroke-width="1.2"/>`}}
  o+=`<g opacity="${FOREST?.7:.5}">${sce}</g>`;
  if(FOREST){o+=pines(Hh*.95,Hh*.3,'var(--pine2)',1,60,12);
-  o+=`<ellipse cx="${W*.65}" cy="${Hh*.88}" rx="${W*.55}" ry="${Hh*.06}" fill="#bfe8c4" opacity=".09" filter="url(#${id}bl)"/>`;
+  o+=`<ellipse class="fog" cx="${W*.65}" cy="${Hh*.88}" rx="${W*.55}" ry="${Hh*.06}" fill="#bfe8c4" opacity=".12" filter="url(#${id}bl)"/><ellipse class="fog f2" cx="${W*.2}" cy="${Hh*.78}" rx="${W*.4}" ry="${Hh*.05}" fill="#bfe8c4" opacity=".08" filter="url(#${id}bl)"/>`;
   o+=`<rect x="0" y="${Hh*.93}" width="${W}" height="${Hh*.07}" style="fill:var(--pine3)"/>`;
   for(let i=0;i<7;i++){const mx=W*(.04+r(i+300)*.92),ms=8+r(i+310)*10,my=Hh*.95;o+=`<circle cx="${mx}" cy="${my-ms}" r="${ms*2.4}" fill="url(#${id}sg)"/><rect x="${mx-ms*.22}" y="${my-ms*1.1}" width="${ms*.44}" height="${ms*1.1}" rx="${ms*.15}" fill="#efe6d2"/><path d="M${mx-ms} ${my-ms} Q${mx} ${my-ms*2.3} ${mx+ms} ${my-ms} Z" style="fill:var(--hat)"/><circle cx="${mx-ms*.35}" cy="${my-ms*1.35}" r="${ms*.13}" fill="#fff"/><circle cx="${mx+ms*.3}" cy="${my-ms*1.5}" r="${ms*.1}" fill="#fff"/>`}
   o+=pines(Hh*1.04,Hh*.5,'var(--pine3)',1,90,4,true);
@@ -285,6 +286,7 @@ function pos(t){ // returns D-ring position relative to anchor (ft, y up) and ph
  if(R.hit){const tHit=Math.acos(Math.max(-1,Math.min(1,R.hit.th/R.th)))/w;if(tt>=tHit)return{x:L*Math.sin(R.hit.th),y:-L*Math.cos(R.hit.th),ph:3}}
  return{x:L*Math.sin(th),y:-L*Math.cos(th),ph:tt>8?2:1};
 }
+const SKULL=+getComputedStyle(document.documentElement).getPropertyValue('--skull')||0;
 const svg=$('s');let trail=[],hitAt=0,frozen=false;
 const rnd=(i)=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 function draw(){
@@ -305,7 +307,7 @@ function draw(){
  <radialGradient id="glow"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.6"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></radialGradient>
  <radialGradient id="moon"><stop offset="0" stop-color="#fff8e0"/><stop offset=".7" stop-color="#f1e6c0"/><stop offset="1" stop-color="#f1e6c0" stop-opacity="0"/></radialGradient>
  <pattern id="hz" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="14" style="fill:var(--decel)"/></pattern>
- <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="3" dy="4" stdDeviation="2.5" flood-opacity=".35"/></filter>
+ <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="3" dy="4" stdDeviation="2.5" flood-opacity=".35"/><feDropShadow dx="-1.5" dy="-1.5" stdDeviation="1.6" style="flood-color:var(--rim);flood-opacity:var(--rimo)"/></filter>
  </defs>`;
  o+=`<g transform="translate(${sx} ${sy})">`;
  // ruler
@@ -354,25 +356,29 @@ function draw(){
  <path d="${arm(1)}" fill="none" stroke="var(--shirt2)" stroke-width="${.28*u}" stroke-linecap="round"/>
  <circle cx="${hand(-1)[0]}" cy="${hand(-1)[1]}" r="${.16*u}" fill="var(--glove)"/><circle cx="${hand(1)[0]}" cy="${hand(1)[1]}" r="${.16*u}" fill="var(--glove)"/>
  <rect x="${-.14*u}" y="${-1.45*u}" width="${.28*u}" height="${.3*u}" fill="var(--skin)"/>
- <circle cx="0" cy="${-1.78*u}" r="${.46*u}" fill="var(--skin)"/><circle cx="${.2*u}" cy="${-1.82*u}" r="${.05*u}" fill="#222"/>
+ <circle cx="0" cy="${-1.78*u}" r="${.46*u}" fill="var(--skin)"/>${SKULL?`<rect x="${-.27*u}" y="${-1.52*u}" width="${.54*u}" height="${.3*u}" rx="${.09*u}" fill="var(--skin)"/><circle cx="${-.17*u}" cy="${-1.83*u}" r="${.13*u}" fill="#0c110c"/><circle cx="${.17*u}" cy="${-1.83*u}" r="${.13*u}" fill="#0c110c"/><circle cx="${-.17*u}" cy="${-1.83*u}" r="${.05*u}" fill="var(--accent)"/><circle cx="${.17*u}" cy="${-1.83*u}" r="${.05*u}" fill="var(--accent)"/><path d="M0 ${-1.72*u} l${-.06*u} ${.13*u} h${.12*u} z" fill="#0c110c"/><path d="M${-.2*u} ${-1.37*u} H${.2*u} M${-.1*u} ${-1.47*u} V${-1.26*u} M0 ${-1.47*u} V${-1.26*u} M${.1*u} ${-1.47*u} V${-1.26*u}" stroke="#0c110c" stroke-width="${.035*u}"/>`:`<circle cx="${.2*u}" cy="${-1.82*u}" r="${.05*u}" fill="#222"/>`}
  <path d="M${-.52*u} ${-1.9*u} Q${-.5*u} ${-2.62*u} 0 ${-2.62*u} Q${.5*u} ${-2.62*u} ${.52*u} ${-1.9*u} Z" fill="var(--hat)"/><path d="M${-.52*u} ${-1.9*u} Q${-.5*u} ${-2.62*u} 0 ${-2.62*u} Q${.5*u} ${-2.62*u} ${.52*u} ${-1.9*u} Z" fill="url(#hatg)"/>
  <rect x="${-.62*u}" y="${-1.96*u}" width="${1.36*u}" height="${.13*u}" rx="${.06*u}" fill="var(--hat)"/><path d="M0 ${-2.6*u} L0 ${-1.95*u}" stroke="#000" stroke-opacity=".15" stroke-width="${.08*u}"/>
  <circle cx="0" cy="0" r="${.17*u}" fill="none" stroke="#d7dde4" stroke-width="${.08*u}"/><circle cx="0" cy="0" r="${.07*u}" fill="var(--accent)"/></g>`;
  if(p.ph===3){const cxh=bx-.6*u;let st='';for(let i=0;i<16;i++){const a=i/16*Math.PI*2,r=(i%2?.45:1.1)*u;st+=(i?'L':'M')+(cxh+Math.cos(a)*r)+' '+(bysw+Math.sin(a)*r)}
   o+=`<path d="${st}Z" fill="var(--bad)" opacity=".85"/><rect x="${bx-52}" y="${bysw-2.9*u-34}" width="104" height="28" rx="14" fill="var(--bad)"/><text x="${bx}" y="${bysw-2.9*u-14}" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">${T.hit}</text>`}
+ sparks.forEach(q=>{o+=`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="${2+q.l*2.5}" fill="${q.vx>0?'var(--accent)':'#ffd166'}" opacity="${Math.max(0,q.l)}"/>`});
  o+='</g>';
  svg.innerHTML=o;
 }
 let gen=0,kickT=null,lastPh='';
+let sparks=[];
+function spawnSparks(x,y){for(let i=0;i<26;i++){const a=Math.random()*Math.PI*2,v=4+Math.random()*10;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v+4,l:1})}}
+function tickParts(arr,dt,g){for(const q of arr){q.vy-=g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt*1.6}for(let i=arr.length-1;i>=0;i--)if(arr[i].l<=0)arr.splice(i,1)}
 function phase(names,idx,bad){const h=names.map((n,i)=>`<span class="ph ${i<idx?'on':i===idx?(i===names.length-1?(bad?'bad':'good'):'now'):''}">${n}</span>`).join('');if(h!==lastPh){$('phz').innerHTML=h;lastPh=h}}
 function swingPhase(){if(S.sys!=='pfas')return;const p=(anim||frozen)?pos(simT):{ph:-1};const end=R.hit?'Strike':'Comes to rest';
  const idx=p.ph===0?0:p.ph===1?2:(p.ph===3||p.ph===2)?3:-1;phase(['Free fall','Lanyard catches','Swinging',end],idx,R.hit||R.ff>6)}
 function step(ts){if(!anim)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;const p=pos(simT);
- if(p.ph===3){if(!hitAt)hitAt=performance.now();draw();swingPhase();if(performance.now()-hitAt>500){anim=null;frozen=true;draw();done()}else requestAnimationFrame(step);return}
+ if(p.ph===3){if(!hitAt){hitAt=performance.now();spawnSparks(p.x-.6,p.y)}tickParts(sparks,dt,20);draw();swingPhase();if(performance.now()-hitAt>500){anim=null;frozen=true;draw();done()}else requestAnimationFrame(step);return}
  simT+=dt*($('slow').checked?.35:1);draw();swingPhase();if(p.ph===2){anim=null;frozen=true;done();return}requestAnimationFrame(step)}
 function done(){swingPhase();if($('live').checked){clearTimeout(kickT);kickT=setTimeout(go,1500)}}
-function stop(){anim=null;frozen=false;simT=0;hitAt=0;trail=[];draw();swingPhase()}
-function go(){clearTimeout(kickT);simT=0;hitAt=0;trail=[];frozen=false;anim=true;last=performance.now();requestAnimationFrame(step)}
+function stop(){anim=null;frozen=false;simT=0;hitAt=0;trail=[];sparks=[];draw();swingPhase()}
+function go(){clearTimeout(kickT);simT=0;hitAt=0;trail=[];sparks=[];frozen=false;anim=true;last=performance.now();requestAnimationFrame(step)}
 function kick(){clearTimeout(kickT);if(!$('live').checked)return;kickT=setTimeout(()=>{S.sys==='pos'?cutGo():go()},300)}
 $('live').onchange=()=>{if($('live').checked)kick();else clearTimeout(kickT)};
 $('go').onclick=()=>{gen++;S.sys==='pos'?cutGo():go()};
@@ -382,6 +388,7 @@ const ro=new ResizeObserver(()=>{drawBg($('bg'));draw()});ro.observe(svg);
 const ps=$('ps'),pm=$('pm'),pbg=$('pbg');
 const VIEW=23,YC=14.5,HW=y=>.55-.15*Math.min(y,24)/24,G=32.2;
 let P={hy:10,anim:false,t:0,slide:0,done:false,prot:true,land:false};
+let parts=[];
 let A={on:true,at:'below'},B={on:false,at:null},WS='below',hyArm=10.3,lost=false,won=false;
 function climber(q,X,Y,u,hy,pose){
  const r=HW(hy);let F,K,Hp,Sh,Hd,h1,e1,h2,e2,gz;
@@ -400,7 +407,8 @@ function climber(q,X,Y,u,hy,pose){
  s+=`<rect x="${X(Hp[0]+.15)}" y="${Y(Hp[1]-.15)}" width="${.3*u}" height="${.45*u}" rx="${.06*u}" fill="#5a3b1e"/>`;
  s+=`<path d="M${P2(Sh)} L${P2(e1)} L${P2(h1)}" fill="none" stroke="var(--shirt)" stroke-width="${.26*u}" stroke-linecap="round" stroke-linejoin="round"/>`;
  s+=`<circle cx="${X(h1[0])}" cy="${Y(h1[1])}" r="${.15*u}" fill="var(--glove)"/><circle cx="${X(h2[0])}" cy="${Y(h2[1])}" r="${.15*u}" fill="var(--glove)"/>`;
- s+=`<circle cx="${X(Hd[0])}" cy="${Y(Hd[1])}" r="${.42*u}" fill="var(--skin)"/><circle cx="${X(Hd[0]-.25)}" cy="${Y(Hd[1]+.05)}" r="${.05*u}" fill="#222"/>`;
+ s+=`<circle cx="${X(Hd[0])}" cy="${Y(Hd[1])}" r="${.42*u}" fill="var(--skin)"/>`;
+ s+=SKULL?`<rect x="${X(Hd[0]-.36)}" y="${Y(Hd[1]-.28)}" width="${.46*u}" height="${.26*u}" rx="${.08*u}" fill="var(--skin)"/><circle cx="${X(Hd[0]-.2)}" cy="${Y(Hd[1]+.05)}" r="${.13*u}" fill="#0c110c"/><circle cx="${X(Hd[0]-.22)}" cy="${Y(Hd[1]+.05)}" r="${.05*u}" fill="var(--accent)"/><path d="M${X(Hd[0]-.38)} ${Y(Hd[1]-.08)} l${.1*u} ${-.06*u} v${.14*u} z" fill="#0c110c"/><path d="M${X(Hd[0]-.34)} ${Y(Hd[1]-.4)} H${X(Hd[0]+.05)} M${X(Hd[0]-.24)} ${Y(Hd[1]-.29)} V${Y(Hd[1]-.52)} M${X(Hd[0]-.12)} ${Y(Hd[1]-.29)} V${Y(Hd[1]-.52)}" stroke="#0c110c" stroke-width="${.03*u}"/>`:`<circle cx="${X(Hd[0]-.25)}" cy="${Y(Hd[1]+.05)}" r="${.05*u}" fill="#222"/>`;
  s+=`<path d="M${X(Hd[0]-.46)} ${Y(Hd[1]+.12)} Q${X(Hd[0]-.4)} ${Y(Hd[1]+.72)} ${X(Hd[0])} ${Y(Hd[1]+.72)} Q${X(Hd[0]+.46)} ${Y(Hd[1]+.7)} ${X(Hd[0]+.46)} ${Y(Hd[1]+.12)} Z" fill="var(--hat)"/>`;
  s+=`<rect x="${X(Hd[0]-.85)}" y="${Y(Hd[1]+.16)}" width="${1.3*u}" height="${.12*u}" rx="${.06*u}" fill="var(--hat)"/>`;
  s+=`<circle cx="${X(Hp[0]-.38)}" cy="${Y(Hp[1]+.05)}" r="${.11*u}" fill="none" stroke="#d7dde4" stroke-width="${.06*u}"/></g>`;
@@ -419,8 +427,8 @@ function pdraw(el,mode){
  const u=(Hh*.95-10)/VIEW,X=x=>Wd*.42+x*u,Y=y=>Hh*.95-y*u;
  let o=`<defs><linearGradient id="${q}wd" x1="0" x2="1"><stop offset="0" style="stop-color:var(--wood3)"/><stop offset=".4" style="stop-color:var(--wood1)"/><stop offset="1" style="stop-color:var(--wood2)"/></linearGradient>
  <linearGradient id="${q}tor" x1="0" x2="1"><stop offset="0" style="stop-color:var(--shirt)"/><stop offset="1" style="stop-color:var(--shirt2)"/></linearGradient>
- <radialGradient id="${q}gl"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.6"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></radialGradient>
- <filter id="${q}sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="3" dy="4" stdDeviation="2.5" flood-opacity=".4"/></filter></defs>`;
+ <linearGradient id="${q}can" x1="0" x2="1"><stop offset="0" stop-color="#6f7882"/><stop offset=".35" stop-color="#c3cad2"/><stop offset="1" stop-color="#5d6670"/></linearGradient><radialGradient id="${q}gl"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.6"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></radialGradient>
+ <filter id="${q}sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="3" dy="4" stdDeviation="2.5" flood-opacity=".4"/><feDropShadow dx="-1.5" dy="-1.5" stdDeviation="1.6" style="flood-color:var(--rim);flood-opacity:var(--rimo)"/></filter></defs>`;
  let hy,pose,straps=[],tilt=0;
  if(mode==='cut'){hy=P.hy;pose=(P.anim||P.done)?'slide':'pos';if(P.land)tilt=1}else{hy=hyArm;pose='pos'}
  const cl=climber(q,X,Y,u,hy,pose),sA=mode==='cut'?$('pA').checked:A.on,sB=mode==='cut'?$('pB').checked:B.on;
@@ -431,6 +439,11 @@ function pdraw(el,mode){
  for(let i=0;i<5;i++){const gx=-.3+i*.15;o+=`<path d="M${X(gx)} ${Y(0)} Q${X(gx+.05)} ${Y(8)} ${X(gx-.03)} ${Y(15)} T${X(gx*.8)} ${Y(VIEW)}" fill="none" stroke="var(--wood3)" stroke-width="1" opacity=".5"/>`}
  for(let i=0;i<14;i++)o+=`<circle cx="${X(i%2?.2:-.15)}" cy="${Y(1.5+i*1.1)}" r="1.6" fill="#2b1a0d" opacity=".6"/>`;
  o+=`</g><ellipse cx="${X(0)}" cy="${Y(0)}" rx="${1.4*u}" ry="${.25*u}" fill="#000" opacity=".35"/>`;
+ // ground wire, pole tag, transformer can, grass
+ o+=`<line x1="${X(-HW(0)+.08)}" y1="${Y(0)}" x2="${X(-HW(13)+.08)}" y2="${Y(13)}" stroke="#b87333" stroke-width="${.06*u}"/>`;
+ o+=`<g filter="url(#${q}sh)"><rect x="${X(-.18)}" y="${Y(5.25)}" width="${.36*u}" height="${.5*u}" rx="2" fill="#c9ced4"/><path d="M${X(-.1)} ${Y(5.1)} H${X(.1)} M${X(-.1)} ${Y(4.95)} H${X(.1)}" stroke="#555" stroke-width="1"/></g>`;
+ {const cx0=X(-HW(12)-1.05),cw=1.6*u,ct=Y(13.4),ch=2.2*u;o+=`<g filter="url(#${q}sh)"><path d="M${X(-HW(12))} ${Y(12.6)} H${cx0+cw*.2} M${X(-HW(12))} ${Y(11.6)} H${cx0+cw*.2}" stroke="#7d848c" stroke-width="${.12*u}"/><rect x="${cx0-cw/2}" y="${ct}" width="${cw}" height="${ch}" rx="${.25*u}" fill="url(#${q}can)"/><ellipse cx="${cx0}" cy="${ct}" rx="${cw/2}" ry="${.18*u}" fill="#b4bcc5"/><rect x="${cx0-.35*u}" y="${ct-.45*u}" width="${.16*u}" height="${.4*u}" rx="2" style="fill:var(--ins)"/><rect x="${cx0+.2*u}" y="${ct-.45*u}" width="${.16*u}" height="${.4*u}" rx="2" style="fill:var(--ins)"/><path d="M${cx0-.27*u} ${ct-.45*u} Q${cx0-.6*u} ${Y(YC+.3)} ${X(-1.6)} ${Y(YC+.85)}" fill="none" stroke="#c7cdd3" stroke-width="1.5"/></g>`}
+ for(let i=0;i<9;i++){const gx=X(-1.6+i*.4);o+=`<path d="M${gx} ${Y(0)} l${-.08*u} ${-.35*u} M${gx} ${Y(0)} l${.05*u} ${-.45*u} M${gx} ${Y(0)} l${.15*u} ${-.3*u}" stroke="var(--grass)" stroke-width="2" stroke-linecap="round"/>`}
  const ia=[-3.4,-1.6,1.6,3.4];
  o+=`<g filter="url(#${q}sh)"><path d="M${X(-.1)} ${Y(YC-1.7)} L${X(-2)} ${Y(YC)} M${X(.1)} ${Y(YC-1.7)} L${X(2)} ${Y(YC)}" stroke="#7d848c" stroke-width="${.12*u}"/><rect x="${X(-4)}" y="${Y(YC+.18)}" width="${8*u}" height="${.36*u}" rx="2" fill="url(#${q}wd)"/>`;
  ia.forEach(x=>{o+=`<circle cx="${X(x)}" cy="${Y(YC+.75)}" r="${.9*u}" fill="url(#${q}gl)" opacity=".5"/><rect x="${X(x-.06)}" y="${Y(YC+.45)}" width="${.12*u}" height="${.27*u}" fill="#9aa3ad"/><ellipse cx="${X(x)}" cy="${Y(YC+.5)}" rx="${.26*u}" ry="${.09*u}" style="fill:var(--ins)"/><ellipse cx="${X(x)}" cy="${Y(YC+.65)}" rx="${.2*u}" ry="${.08*u}" style="fill:var(--ins)"/><rect x="${X(x-.13)}" y="${Y(YC+.85)}" width="${.26*u}" height="${.22*u}" rx="${.05*u}" style="fill:var(--ins)"/>`});
@@ -439,6 +452,7 @@ function pdraw(el,mode){
  if(mode==='cut'&&!P.anim&&!P.done){const prot=sA||sB,end=prot?10-(+$('pS').value):3.25;const r=HW(end);
   o+=`<line x1="${X(r+1.05)}" y1="${Y(10)}" x2="${X(r+1.05)}" y2="${Y(end)}" style="stroke:var(--ff)" stroke-width="2.5" stroke-dasharray="4 5"/><circle cx="${X(r+1.05)}" cy="${Y(end)}" r="${.5*u}" fill="none" style="stroke:var(--ff)" stroke-width="2.5" stroke-dasharray="4 4"/><text x="${X(r+1.75)}" y="${Y(end)+4}" font-size="12.5" font-weight="800" style="fill:var(--ff)">${prot?'stops here':'ground'}</text>`}
  straps.forEach(s=>o+=s.front);
+ if(mode==='cut')parts.forEach(q=>{o+=q.k==='chip'?`<rect x="${X(q.x)}" y="${Y(q.y)}" width="${.34*u}" height="${.13*u}" transform="rotate(${q.r+q.l*400} ${X(q.x)} ${Y(q.y)})" style="fill:var(--wood1)" opacity="${q.l}"/>`:`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="${(1.4-q.l)*.5*u}" fill="#b9b1a0" opacity="${q.l*.45}"/>`});
  o+=tilt?`<g transform="rotate(64 ${X(HW(hy)+.5)} ${Y(hy-3.25)})">${cl.s}</g>`:cl.s;
  const tag=(x,y,t,c)=>`<rect x="${x}" y="${y-16}" width="${t.length*7.4+18}" height="22" rx="11" fill="var(--panel)" opacity=".92"/><text x="${x+9}" y="${y}" font-size="12.5" font-weight="800" style="fill:${c}">${t}</text>`;
  if(straps.length&&!P.land){const ly=hy>15?Y(hy-4.6):Y(hy+3.6);const lx=Math.min(X(HW(hy)+2.4),Wd-196);if(sA)o+=tag(lx,ly,'positioning strap','var(--strap)');if(sB)o+=tag(lx,ly+(sA?26:0),'fall restriction device','var(--frd)')}
@@ -458,12 +472,14 @@ function readCut(){const prot=$('pA').checked||$('pB').checked;$('oS').textConte
  v.push(['','Inspect work-positioning equipment before use each day. If it isn\'t in safe working condition, don\'t use it.','1910.269(g)(2)(iv)(A)']);
  $('vds').innerHTML=v.map(([c,a,b])=>`<div class="vd ${c}">${a}<span class="cite">${b}</span></div>`).join('');
  phase(['Gaffs cut out','Sliding',prot?'Device grabs':'Hits the ground'],P.done?2:P.anim?(10-P.hy<.08?0:1):-1,P.done&&(!P.prot||10-P.hy>2))}
-function resetCut(){P={hy:10,anim:false,t:0,slide:0,done:false,prot:true,land:false};readCut();pdraw(pm,'cut')}
+function resetCut(){P={hy:10,anim:false,t:0,slide:0,done:false,prot:true,land:false};parts=[];readCut();pdraw(pm,'cut')}
 ['pA','pB','pS'].forEach(k=>$(k).oninput=()=>{gen++;clearTimeout(kickT);resetCut();kick()});
 function cutGo(){clearTimeout(kickT);resetCut();P.prot=$('pA').checked||$('pB').checked;P.slide=P.prot?+$('pS').value:10-3.25;P.anim=true;let last=performance.now();const g=++gen;
  const st=ts=>{if(g!==gen)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;P.t+=dt*($('slow').checked?.35:.8);let d=.5*G*P.t*P.t;
-  if(d>=P.slide){d=P.slide;P.anim=false;P.done=true;if(!P.prot)P.land=true;P.hy=10-d;pdraw(pm,'cut');readCut();if($('live').checked)kickT=setTimeout(cutGo,1600);return}
-  P.hy=10-d;pdraw(pm,'cut');readCut();requestAnimationFrame(st)};requestAnimationFrame(st)}
+  if(d>=P.slide){d=P.slide;P.anim=false;P.done=true;if(!P.prot){P.land=true;for(let i=0;i<30;i++)parts.push({x:HW(0)+1+Math.random()*3-1.2,y:.2,vx:(Math.random()-.5)*9,vy:1+Math.random()*4,l:1,k:'dust'})}P.hy=10-d;
+   const t0=performance.now();let lt=t0;const tail=ts2=>{if(g!==gen)return;const d2=Math.min(.05,(ts2-lt)/1000);lt=ts2;tickParts(parts,d2,9);pdraw(pm,'cut');if(parts.length&&ts2-t0<1400)requestAnimationFrame(tail)};requestAnimationFrame(tail);
+   readCut();if($('live').checked)kickT=setTimeout(cutGo,1800);return}
+  P.hy=10-d;for(let n=0;n<(Math.random()<.5?2:1);n++){const fy=P.hy-3.3;parts.push({x:HW(fy)+.15,y:fy,vx:1+Math.random()*4,vy:.5+Math.random()*3,l:1,k:'chip',r:Math.random()*180})}tickParts(parts,dt,25);pdraw(pm,'cut');readCut();requestAnimationFrame(st)};requestAnimationFrame(st)}
 const STEPS=[['climb','Climb past the arm'],['relA','Release positioning strap'],['setA','Set positioning strap above the arm'],['setB','Set fall restriction device above the arm'],['relB','Release fall restriction device']];
 let plog=[];
 function pvd(list){$('pvds').innerHTML=list.map(([c,a,b])=>`<div class="vd ${c}">${a}${b?`<span class="cite">${b}</span>`:''}</div>`).join('')}
