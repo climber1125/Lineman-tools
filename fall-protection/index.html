@@ -17,7 +17,7 @@
 --grid:light-dark(#edf1f6,#182a45);--struct:light-dark(#6b4a2b,#9c7146);--obs:light-dark(#8a6a48,#7a5c3d);--arc:light-dark(#2d6cdf,#6fa3ff);--ff:light-dark(#d9570b,#ff8a3d);
 --decel:light-dark(#f2c14e,#a07c1f);--lan:light-dark(#1d2b3f,#cfd8e4);--limb:light-dark(#2f3e52,#9fb0c6);--shirt:light-dark(#3d5a80,#5b7fae);--skin:#e0b48c;--hat:#f5f7fa;
 --sky1:light-dark(#9cc8ee,#071327);--sky2:light-dark(#e9f3fb,#1d3456);--cloud:light-dark(#ffffff,#2b4266);--scenery:light-dark(#5d7187,#4d6688);--stars:0;
---wood1:#a87b4f;--wood2:#6e4b2c;--wood3:#4c321c;--strap:#f2a516;--pack:#1d2b3f;--shirt2:light-dark(#2c4566,#466a99);--pants:#2b3a4f;--harness:#f2b416;--glove:#c9a36b;
+--wood1:#a87b4f;--wood2:#6e4b2c;--wood3:#4c321c;--strap:#f2a516;--pack:#1d2b3f;--shirt2:light-dark(#2c4566,#466a99);--pants:#2b3a4f;--harness:#f2b416;--glove:#c9a36b;--frd:#d9302c;--ins:#9fc4d8;
 --bad:light-dark(#c0261d,#ff6b5e);--badBg:light-dark(#fdecea,#3a1717);--badInk:light-dark(#7d1610,#ffd2cd);--ok:light-dark(#1f7a45,#4fd18b);--okBg:light-dark(#e8f6ee,#0f2e1e);--okInk:light-dark(#145230,#c9f2da)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -72,29 +72,76 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .vd.ok{background:var(--okBg);border-color:var(--ok);color:var(--okInk)}
 .vd .cite{display:block;font-size:13px;opacity:.85;margin-top:2px}
 .note{font-size:13px;opacity:.8;margin:10px 0 0}
+.phases{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ph{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:700;opacity:.45;background:var(--panel);transition:opacity .2s}
+.ph.on{opacity:1;border-color:var(--accent);color:var(--accent)}
+.ph.now{opacity:1;background:var(--accent);color:var(--onAccent);border-color:var(--accent)}
+.ph.bad{opacity:1;background:var(--bad);color:#fff;border-color:var(--bad)}
+.ph.good{opacity:1;background:var(--okBg);color:var(--okInk);border-color:var(--ok)}
 </style>
 <section class="band"><div class="wrap">
 <h2 style="font-size:clamp(24px,3vw,34px);margin-bottom:12px">Swing fall visual</h2>
 <div class="sim">
   <div>
-    <div class="stage"><svg id="bg" aria-hidden="true"></svg><svg id="s" role="img" aria-label="Swing fall diagram"></svg></div>
+    <div class="stage"><svg id="bg" aria-hidden="true"></svg><svg id="s" role="img" aria-label="Swing fall diagram"></svg><svg id="pm" role="img" aria-label="Lineworker on a wood pole with positioning devices" style="display:none"></svg></div>
+    <div class="phases" id="phz" aria-live="polite"></div>
     <div class="read" id="read"></div>
     <div class="verdicts" id="vds"></div>
     <p class="note">The diagram shows geometry only. It isn't a fall clearance calculation, and it leaves out lanyard elongation and shock absorber deployment. OSHA limits are applied to free fall only.</p>
   </div>
   <div class="ctl">
-    <div><b style="font-size:14px">Scenario</b><div class="seg" id="presets" style="margin-top:6px"></div></div>
     <div><b style="font-size:14px">System</b><div class="seg" id="sys" style="margin-top:6px">
-      <button data-v="pfas" aria-pressed="true">Fall arrest</button><button data-v="pos" aria-pressed="false">Work positioning</button></div></div>
+      <button data-v="pfas" aria-pressed="true">Fall arrest</button><button data-v="pos" aria-pressed="false">Work positioning (pole)</button></div></div>
+    <div id="swc" style="display:grid;gap:12px">
+    <div><b style="font-size:14px">Scenario</b><div class="seg" id="presets" style="margin-top:6px"></div></div>
     <label><b>Lanyard length <span id="oL"></span></b><input id="L" type="range" min="2" max="6" step="0.5" value="6"></label>
     <label><b>Anchor height vs. D-ring <span id="oH"></span></b><input id="H" type="range" min="-5" max="5" step="0.5" value="3"></label>
     <label><b>Sideways distance from anchor <span id="oD"></span></b><input id="D" type="range" min="0" max="6" step="0.25" value="0.5"></label>
     <label class="chk"><input id="obOn" type="checkbox"> <b>Show obstruction (pole / structure)</b></label>
     <label id="obWrap"><b>Obstruction position <span id="oX"></span></b><input id="X" type="range" min="-6" max="6" step="0.25" value="-1.5"></label>
+    </div>
+    <div id="pcc" style="display:none;gap:12px">
+    <label class="chk"><input id="pA" type="checkbox" checked> <b>Positioning strap on</b></label>
+    <label class="chk"><input id="pB" type="checkbox"> <b>Fall restriction device on</b></label>
+    <label><b>Slide before it grabs <span id="oS"></span></b><input id="pS" type="range" min="0.5" max="4" step="0.25" value="1.5"></label>
+    </div>
+    <label class="chk"><input id="live" type="checkbox" checked> <b>Live: replay every time I change something</b></label>
     <label class="chk"><input id="slow" type="checkbox" checked> <b>Slow motion</b></label>
     <div class="row"><button class="btn go" id="go">Drop worker</button><button class="btn" id="reset">Reset</button></div>
   </div>
 </div>
+</div></section>
+
+<style>
+.pstage{min-height:480px;height:min(70vh,620px)}
+.steps{display:grid;gap:8px}
+.steps button{text-align:left}
+.log{font-size:14px;display:grid;gap:4px;margin:0;padding-left:18px}
+.snaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.snap{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:14px;min-height:44px;text-align:left;font:600 15px var(--body);color:var(--ink);cursor:pointer;display:grid;gap:6px}
+.snap .ans{font-weight:400;font-size:14px;display:none}
+.snap.open .ans{display:block}
+.snap.no{border-color:var(--bad);background:var(--badBg);color:var(--badInk)}
+.snap.yes{border-color:var(--ok);background:var(--okBg);color:var(--okInk)}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2 style="font-size:clamp(24px,3vw,34px);margin-bottom:6px">Positioning devices on the pole</h2>
+<p style="margin:0 0 14px;opacity:.85">Pass a crossarm without ever being unprotected, then check where a snaphook can and can't go. The cutout itself is in the simulator above under Work positioning.</p>
+<div class="sim">
+ <div>
+  <div class="stage pstage"><svg id="pbg" aria-hidden="true"></svg><svg id="ps" role="img" aria-label="Lineworker passing a crossarm on a wood pole"></svg></div>
+  <div class="verdicts" id="pvds"></div>
+ </div>
+ <div class="ctl">
+  <b style="font-size:14px">Get above the arm. Keep something on the pole the whole time.</b>
+  <div class="steps" id="psteps"></div>
+  <ol class="log" id="plog"></ol>
+  <button class="btn" id="parst">Start over</button>
+ </div>
+</div>
+<h3 style="font-size:24px;margin:26px 0 6px">Snaphook connections</h3>
+<p style="margin:0 0 12px;opacity:.85">Tap each hookup. These are OSHA's rules for snaphooks on work-positioning equipment, from 1910.269(g)(2)(iv)(F).</p>
+<div class="snaps" id="snaps"></div>
 </div></section>
 
 <style>
@@ -151,7 +198,7 @@ function drawBg(el){
 </script>
 <script>
 {
-const T={"c1": "Pole inspection", "c1t": "Before climbing: can the pole take the load?", "c2": "Pole testing", "c2t": "Methods from 1910.269 Appendix D", "c3": "Climbing and elevated work", "c3t": "When fall protection is required", "c4": "Personal fall arrest limits", "c4t": "1910.140 performance criteria", "c5": "Work positioning", "c5t": "Pole straps, fall restriction and snaphooks", "c6": "Swing and clearance", "c6t": "Appendix C guidance (non-mandatory)", "p1": "Anchor overhead", "p2": "Anchor level, worker offset", "p3": "Anchor below D-ring", "p4": "Swing into pole", "r1": "Free fall", "r2": "Swing drop", "r3": "D-ring drop before decel", "r4": "Swing width", "hit": "STRIKE"};
+const T={"c1": "Pole inspection", "c1t": "Before climbing: can the pole take the load?", "c2": "Pole testing", "c2t": "Methods from 1910.269 Appendix D", "c3": "Climbing and elevated work", "c3t": "When fall protection is required", "c4": "Personal fall arrest limits", "c4t": "1910.140 performance criteria", "c5": "Work positioning", "c5t": "Pole straps, fall restriction and snaphooks", "c6": "Swing and clearance", "c6t": "Appendix C guidance (non-mandatory)", "p1": "Anchor overhead", "p2": "Anchor level, worker offset", "p3": "Anchor below D-ring", "p4": "Swing into pole", "r1": "Free fall", "r2": "Swing drop", "r3": "D-ring drop before decel", "r4": "Swing width", "hit": "STRIKE", "go": "Drop worker", "cut": "Cut out"};
 const CARDS=[
  {h:T.c1,t:T.c1t,i:[
   ["Before anyone climbs, or installs or removes equipment, the employer must make sure the pole or tower can take the added or unbalanced load. If it can't, it must be braced or otherwise supported so it doesn't fail.","1910.269(q)(1)(i)"],
@@ -200,12 +247,14 @@ const $=id=>document.getElementById(id);
 const S={L:6,H:3,D:.5,ob:false,X:-1.5,sys:'pfas'};
 let anim=null,simT=0,last=0;
 $('presets').innerHTML=PRE.map((p,i)=>`<button data-i="${i}" aria-pressed="${i==0}">${p.n}</button>`).join('');
-$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[+b.dataset.i];Object.assign(S,{L:p.L,H:p.H,D:p.D,ob:p.ob,X:p.X});[...$('presets').children].forEach(x=>x.setAttribute('aria-pressed',x===b));sync();stop()};
-$('sys').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sys=b.dataset.v;[...$('sys').children].forEach(x=>x.setAttribute('aria-pressed',x===b));calc();draw()};
+$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[+b.dataset.i];Object.assign(S,{L:p.L,H:p.H,D:p.D,ob:p.ob,X:p.X});[...$('presets').children].forEach(x=>x.setAttribute('aria-pressed',x===b));stop();sync();kick()};
+$('sys').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sys=b.dataset.v;[...$('sys').children].forEach(x=>x.setAttribute('aria-pressed',x===b));
+ const pos=S.sys==='pos';$('swc').style.display=pos?'none':'grid';$('pcc').style.display=pos?'grid':'none';$('s').style.display=pos?'none':'';$('pm').style.display=pos?'':'none';$('go').textContent=pos?T.cut:T.go;
+ gen++;clearTimeout(kickT);stop();if(pos)resetCut();else{calc();draw()}kick()};
 function clamp(){S.H=Math.max(-(S.L-.5),Math.min(S.L-.5,S.H));const dm=Math.sqrt(Math.max(0,S.L*S.L-S.H*S.H))-.05;S.D=Math.max(0,Math.min(dm,S.D))}
 function sync(){clamp();$('L').value=S.L;$('H').value=S.H;$('D').value=S.D;$('D').max=S.L;$('X').value=S.X;$('X').min=-S.L;$('X').max=S.L;$('obOn').checked=S.ob;$('obWrap').style.display=S.ob?'':'none';calc();draw()}
-['L','H','D','X'].forEach(k=>$(k).oninput=()=>{S[k]=+$(k).value;[...$('presets').children].forEach(x=>x.setAttribute('aria-pressed','false'));stop();sync()});
-$('obOn').onchange=()=>{S.ob=$('obOn').checked;stop();sync()};
+['L','H','D','X'].forEach(k=>$(k).oninput=()=>{S[k]=+$(k).value;[...$('presets').children].forEach(x=>x.setAttribute('aria-pressed','false'));stop();sync();kick()});
+$('obOn').onchange=()=>{S.ob=$('obOn').checked;stop();sync();kick()};
 const f=v=>(Math.round(v*10)/10).toFixed(1)+' ft';
 let R={};
 function calc(){
@@ -214,8 +263,9 @@ function calc(){
  R.hit=null;
  if(S.ob&&D>0){const xc=S.X+1.05; // worker center when body meets obstruction face (drawing widths)
   if(xc<D&&xc>-D)R.hit={th:Math.asin(Math.max(-1,Math.min(1,xc/L)))}}
+ if(S.sys==='pos')return;
  $('oL').textContent=f(L);$('oH').textContent=(H>0?'+':'')+f(H)+(H>0?' above':H<0?' below':' level');$('oD').textContent=f(D);$('oX').textContent=(S.X>0?'+':'')+f(S.X);
- const lim=S.sys==='pfas'?6:2,cite=S.sys==='pfas'?'1910.140(d)(2)(ii)':'1910.269(g)(2)(iv)(D)';
+ const lim=6,cite='1910.140(d)(2)(ii)';
  $('read').innerHTML=[
   [T.r1,f(R.ff),`OSHA max ${lim} ft`],[T.r2,f(R.sd),'added by the swing'],
   [T.r3,f(R.total),'+ up to 3.5 ft deceleration allowed'],[T.r4,f(D*2),'side to side, ideal swing']
@@ -279,6 +329,7 @@ function draw(){
  trail.forEach(([tx,ty],i)=>{const a=(i+1)/trail.length;o+=`<circle cx="${X(tx)}" cy="${Y(ty)}" r="${.55*u*a}" fill="var(--arc)" opacity="${a*.35}"/><circle cx="${X(tx)}" cy="${Y(ty)-1.75*u}" r="${.42*u*a}" fill="var(--arc)" opacity="${a*.2}"/>`});
  // start ghost
  o+=`<circle cx="${X(D)}" cy="${Y(-H)}" r="${.3*u}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 3" opacity=".7"/>`;
+ if(!anim&&!frozen&&(D>0||R.ff>0)){const ex=R.hit?L*Math.sin(R.hit.th):0,ey=R.hit?-L*Math.cos(R.hit.th):-L;o+=`<circle cx="${X(ex)}" cy="${Y(ey)}" r="${.55*u}" fill="none" stroke="${R.hit?'var(--bad)':'var(--accent)'}" stroke-width="2.5" stroke-dasharray="4 4"/><text x="${X(ex)}" y="${Y(ey)+.55*u+16}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${R.hit?'var(--bad)':'var(--ink)'}">${R.hit?'strike here':'lowest point'}</text>`}
  // lanyard webbing + shock pack
  const dx=p.x,dy=p.y,dist=Math.hypot(dx,dy),taut=dist>=L-.02;let lp;
  if(taut)lp=`M${X(0)} ${Y(0)} L${X(dx)} ${Y(dy)}`;else{const mx=dx/2,my=dy/2-(L-dist)*.55;lp=`M${X(0)} ${Y(0)} Q${X(mx)} ${Y(my)} ${X(dx)} ${Y(dy)}`}
@@ -312,17 +363,133 @@ function draw(){
  o+='</g>';
  svg.innerHTML=o;
 }
+let gen=0,kickT=null,lastPh='';
+function phase(names,idx,bad){const h=names.map((n,i)=>`<span class="ph ${i<idx?'on':i===idx?(i===names.length-1?(bad?'bad':'good'):'now'):''}">${n}</span>`).join('');if(h!==lastPh){$('phz').innerHTML=h;lastPh=h}}
+function swingPhase(){if(S.sys!=='pfas')return;const p=(anim||frozen)?pos(simT):{ph:-1};const end=R.hit?'Strike':'Comes to rest';
+ const idx=p.ph===0?0:p.ph===1?2:(p.ph===3||p.ph===2)?3:-1;phase(['Free fall','Lanyard catches','Swinging',end],idx,R.hit||R.ff>6)}
 function step(ts){if(!anim)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;const p=pos(simT);
- if(p.ph===3){if(!hitAt)hitAt=performance.now();draw();if(performance.now()-hitAt>500){anim=null;frozen=true;draw()}else requestAnimationFrame(step);return}
- simT+=dt*($('slow').checked?.35:1);draw();if(p.ph===2){anim=null;frozen=true;return}requestAnimationFrame(step)}
-function stop(){anim=null;frozen=false;simT=0;hitAt=0;trail=[];draw()}
-
-$('go').onclick=()=>{simT=0;hitAt=0;trail=[];frozen=false;anim=true;last=performance.now();requestAnimationFrame(step)};
-$('reset').onclick=stop;
+ if(p.ph===3){if(!hitAt)hitAt=performance.now();draw();swingPhase();if(performance.now()-hitAt>500){anim=null;frozen=true;draw();done()}else requestAnimationFrame(step);return}
+ simT+=dt*($('slow').checked?.35:1);draw();swingPhase();if(p.ph===2){anim=null;frozen=true;done();return}requestAnimationFrame(step)}
+function done(){swingPhase();if($('live').checked){clearTimeout(kickT);kickT=setTimeout(go,1500)}}
+function stop(){anim=null;frozen=false;simT=0;hitAt=0;trail=[];draw();swingPhase()}
+function go(){clearTimeout(kickT);simT=0;hitAt=0;trail=[];frozen=false;anim=true;last=performance.now();requestAnimationFrame(step)}
+function kick(){clearTimeout(kickT);if(!$('live').checked)return;kickT=setTimeout(()=>{S.sys==='pos'?cutGo():go()},300)}
+$('live').onchange=()=>{if($('live').checked)kick();else clearTimeout(kickT)};
+$('go').onclick=()=>{gen++;S.sys==='pos'?cutGo():go()};
+$('reset').onclick=()=>{gen++;clearTimeout(kickT);S.sys==='pos'?resetCut():stop()};
 const ro=new ResizeObserver(()=>{drawBg($('bg'));draw()});ro.observe(svg);
-sync();
+// ===== pole module (work positioning) =====
+const ps=$('ps'),pm=$('pm'),pbg=$('pbg');
+const VIEW=23,YC=14.5,HW=y=>.55-.15*Math.min(y,24)/24,G=32.2;
+let P={hy:10,anim:false,t:0,slide:0,done:false,prot:true,land:false};
+let A={on:true,at:'below'},B={on:false,at:null},WS='below',hyArm=10.3,lost=false,won=false;
+function climber(q,X,Y,u,hy,pose){
+ const r=HW(hy);let F,K,Hp,Sh,Hd,h1,e1,h2,e2,gz;
+ if(pose==='pos'){F=[r+.12,hy-3.15];K=[r+.95,hy-1.6];Hp=[r+1.3,hy];Sh=[r+1.6,hy+2.05];Hd=[r+1.78,hy+2.62];h1=[r+.03,hy+1.15];e1=[r+.95,hy+1.35];h2=[r+.8,hy+.45];e2=[r+1.35,hy+1.0];gz=[F[0]-.32,F[1]-.28]}
+ else{F=[r+.5,hy-3.25];K=[r+.8,hy-1.65];Hp=[r+1.0,hy];Sh=[r+1.2,hy+2.05];Hd=[r+1.3,hy+2.62];h1=[r+.1,hy+2.6];e1=[r+.75,hy+2.2];h2=[r+.6,hy+2.9];e2=[r+1.25,hy+2.5];gz=[F[0]-.12,F[1]-.42]}
+ const P2=(a)=>`${X(a[0])} ${Y(a[1])}`;
+ let s=`<g filter="url(#${q}sh)">`;
+ s+=`<path d="M${P2(Hp)} L${P2(K)} L${P2(F)}" fill="none" stroke="var(--pants)" stroke-width="${.36*u}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ s+=`<path d="M${P2([Hp[0]+.12,Hp[1]])} L${P2([K[0]+.14,K[1]-.05])} L${P2([F[0]+.12,F[1]])}" fill="none" stroke="var(--pants)" stroke-width="${.34*u}" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`;
+ s+=`<line x1="${X(F[0]+.05)}" y1="${Y(F[1]+.02)}" x2="${X(gz[0])}" y2="${Y(gz[1])}" stroke="#d7dde4" stroke-width="${.08*u}" stroke-linecap="round"/>`;
+ s+=`<rect x="${X(F[0]-.12)}" y="${Y(F[1]+.12)}" width="${.62*u}" height="${.26*u}" rx="${.08*u}" fill="#2a1d12"/>`;
+ s+=`<path d="M${P2(Sh)} L${P2(e2)} L${P2(h2)}" fill="none" stroke="var(--shirt2)" stroke-width="${.26*u}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ s+=`<line x1="${X(Hp[0])}" y1="${Y(Hp[1])}" x2="${X(Sh[0])}" y2="${Y(Sh[1])}" stroke="url(#${q}tor)" stroke-width="${.8*u}" stroke-linecap="round"/>`;
+ s+=`<line x1="${X(Hp[0]-.2)}" y1="${Y(Hp[1]+.1)}" x2="${X(Sh[0]-.15)}" y2="${Y(Sh[1]-.1)}" stroke="var(--harness)" stroke-width="${.12*u}" stroke-linecap="round"/>`;
+ s+=`<ellipse cx="${X(Hp[0])}" cy="${Y(Hp[1]+.05)}" rx="${.45*u}" ry="${.16*u}" fill="var(--harness)"/>`;
+ s+=`<rect x="${X(Hp[0]+.15)}" y="${Y(Hp[1]-.15)}" width="${.3*u}" height="${.45*u}" rx="${.06*u}" fill="#5a3b1e"/>`;
+ s+=`<path d="M${P2(Sh)} L${P2(e1)} L${P2(h1)}" fill="none" stroke="var(--shirt)" stroke-width="${.26*u}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ s+=`<circle cx="${X(h1[0])}" cy="${Y(h1[1])}" r="${.15*u}" fill="var(--glove)"/><circle cx="${X(h2[0])}" cy="${Y(h2[1])}" r="${.15*u}" fill="var(--glove)"/>`;
+ s+=`<circle cx="${X(Hd[0])}" cy="${Y(Hd[1])}" r="${.42*u}" fill="var(--skin)"/><circle cx="${X(Hd[0]-.25)}" cy="${Y(Hd[1]+.05)}" r="${.05*u}" fill="#222"/>`;
+ s+=`<path d="M${X(Hd[0]-.46)} ${Y(Hd[1]+.12)} Q${X(Hd[0]-.4)} ${Y(Hd[1]+.72)} ${X(Hd[0])} ${Y(Hd[1]+.72)} Q${X(Hd[0]+.46)} ${Y(Hd[1]+.7)} ${X(Hd[0]+.46)} ${Y(Hd[1]+.12)} Z" fill="var(--hat)"/>`;
+ s+=`<rect x="${X(Hd[0]-.85)}" y="${Y(Hd[1]+.16)}" width="${1.3*u}" height="${.12*u}" rx="${.06*u}" fill="var(--hat)"/>`;
+ s+=`<circle cx="${X(Hp[0]-.38)}" cy="${Y(Hp[1]+.05)}" r="${.11*u}" fill="none" stroke="#d7dde4" stroke-width="${.06*u}"/></g>`;
+ return{s,hip:[Hp[0]-.38,Hp[1]+.05]};
+}
+function strap(X,Y,u,wy,hip,col,frd){
+ const rr=HW(wy)+.07,cx=X(0),cy=Y(wy),rx=rr*u,ry=.2*u;
+ const back=`<path d="M${cx-rx} ${cy} A${rx} ${ry} 0 0 1 ${cx+rx} ${cy}" fill="none" style="stroke:${col}" stroke-width="${.14*u}" opacity=".55"/>`;
+ let front=`<path d="M${cx-rx} ${cy} A${rx} ${ry} 0 0 0 ${cx+rx} ${cy}" fill="none" style="stroke:${col}" stroke-width="${.16*u}"/>`;
+ front+=`<path d="M${cx+rx} ${cy} L${X(hip[0])} ${Y(hip[1])}" fill="none" style="stroke:${col}" stroke-width="${.16*u}" stroke-linecap="round"/>`;
+ if(frd)front+=`<rect x="${cx+rx-.1*u}" y="${cy-.22*u}" width="${.45*u}" height="${.44*u}" rx="${.08*u}" fill="#1b1f1c" style="stroke:${col}" stroke-width="2"/>`;
+ return{back,front};
+}
+function pdraw(el,mode){
+ const Wd=el.clientWidth,Hh=el.clientHeight;if(!Wd)return;const q=el.id;
+ const u=(Hh*.95-10)/VIEW,X=x=>Wd*.42+x*u,Y=y=>Hh*.95-y*u;
+ let o=`<defs><linearGradient id="${q}wd" x1="0" x2="1"><stop offset="0" style="stop-color:var(--wood3)"/><stop offset=".4" style="stop-color:var(--wood1)"/><stop offset="1" style="stop-color:var(--wood2)"/></linearGradient>
+ <linearGradient id="${q}tor" x1="0" x2="1"><stop offset="0" style="stop-color:var(--shirt)"/><stop offset="1" style="stop-color:var(--shirt2)"/></linearGradient>
+ <radialGradient id="${q}gl"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.6"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></radialGradient>
+ <filter id="${q}sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="3" dy="4" stdDeviation="2.5" flood-opacity=".4"/></filter></defs>`;
+ let hy,pose,straps=[],tilt=0;
+ if(mode==='cut'){hy=P.hy;pose=(P.anim||P.done)?'slide':'pos';if(P.land)tilt=1}else{hy=hyArm;pose='pos'}
+ const cl=climber(q,X,Y,u,hy,pose),sA=mode==='cut'?$('pA').checked:A.on,sB=mode==='cut'?$('pB').checked:B.on;
+ if(mode==='cut'){if(sA)straps.push(strap(X,Y,u,hy+.35,cl.hip,'var(--strap)',false));if(sB)straps.push(strap(X,Y,u,hy+1.0,cl.hip,'var(--frd)',true))}
+ else{if(A.on)straps.push(strap(X,Y,u,(A.at===WS?hy+.35:YC+.9),cl.hip,'var(--strap)',false));if(B.on)straps.push(strap(X,Y,u,(B.at===WS?hy+1.0:YC+.9),cl.hip,'var(--frd)',true))}
+ straps.forEach(s=>o+=s.back);
+ const yt=VIEW+2;o+=`<g filter="url(#${q}sh)"><path d="M${X(-HW(0))} ${Y(0)} L${X(-HW(yt))} ${Y(yt)} L${X(HW(yt))} ${Y(yt)} L${X(HW(0))} ${Y(0)} Z" fill="url(#${q}wd)"/>`;
+ for(let i=0;i<5;i++){const gx=-.3+i*.15;o+=`<path d="M${X(gx)} ${Y(0)} Q${X(gx+.05)} ${Y(8)} ${X(gx-.03)} ${Y(15)} T${X(gx*.8)} ${Y(VIEW)}" fill="none" stroke="var(--wood3)" stroke-width="1" opacity=".5"/>`}
+ for(let i=0;i<14;i++)o+=`<circle cx="${X(i%2?.2:-.15)}" cy="${Y(1.5+i*1.1)}" r="1.6" fill="#2b1a0d" opacity=".6"/>`;
+ o+=`</g><ellipse cx="${X(0)}" cy="${Y(0)}" rx="${1.4*u}" ry="${.25*u}" fill="#000" opacity=".35"/>`;
+ const ia=[-3.4,-1.6,1.6,3.4];
+ o+=`<g filter="url(#${q}sh)"><path d="M${X(-.1)} ${Y(YC-1.7)} L${X(-2)} ${Y(YC)} M${X(.1)} ${Y(YC-1.7)} L${X(2)} ${Y(YC)}" stroke="#7d848c" stroke-width="${.12*u}"/><rect x="${X(-4)}" y="${Y(YC+.18)}" width="${8*u}" height="${.36*u}" rx="2" fill="url(#${q}wd)"/>`;
+ ia.forEach(x=>{o+=`<circle cx="${X(x)}" cy="${Y(YC+.75)}" r="${.9*u}" fill="url(#${q}gl)" opacity=".5"/><rect x="${X(x-.06)}" y="${Y(YC+.45)}" width="${.12*u}" height="${.27*u}" fill="#9aa3ad"/><ellipse cx="${X(x)}" cy="${Y(YC+.5)}" rx="${.26*u}" ry="${.09*u}" style="fill:var(--ins)"/><ellipse cx="${X(x)}" cy="${Y(YC+.65)}" rx="${.2*u}" ry="${.08*u}" style="fill:var(--ins)"/><rect x="${X(x-.13)}" y="${Y(YC+.85)}" width="${.26*u}" height="${.22*u}" rx="${.05*u}" style="fill:var(--ins)"/>`});
+ o+=`</g>`;
+ ia.forEach((x,i)=>{const yy=Y(YC+.85),ex=i<2?0:Wd;o+=`<path d="M${X(x)} ${yy} Q${(X(x)+ex)/2} ${yy+u*.5} ${ex} ${yy+u*.15}" fill="none" stroke="#c7cdd3" stroke-width="2"/>`});
+ if(mode==='cut'&&!P.anim&&!P.done){const prot=sA||sB,end=prot?10-(+$('pS').value):3.25;const r=HW(end);
+  o+=`<line x1="${X(r+1.05)}" y1="${Y(10)}" x2="${X(r+1.05)}" y2="${Y(end)}" style="stroke:var(--ff)" stroke-width="2.5" stroke-dasharray="4 5"/><circle cx="${X(r+1.05)}" cy="${Y(end)}" r="${.5*u}" fill="none" style="stroke:var(--ff)" stroke-width="2.5" stroke-dasharray="4 4"/><text x="${X(r+1.75)}" y="${Y(end)+4}" font-size="12.5" font-weight="800" style="fill:var(--ff)">${prot?'stops here':'ground'}</text>`}
+ straps.forEach(s=>o+=s.front);
+ o+=tilt?`<g transform="rotate(64 ${X(HW(hy)+.5)} ${Y(hy-3.25)})">${cl.s}</g>`:cl.s;
+ const tag=(x,y,t,c)=>`<rect x="${x}" y="${y-16}" width="${t.length*7.4+18}" height="22" rx="11" fill="var(--panel)" opacity=".92"/><text x="${x+9}" y="${y}" font-size="12.5" font-weight="800" style="fill:${c}">${t}</text>`;
+ if(straps.length&&!P.land){const ly=hy>15?Y(hy-4.6):Y(hy+3.6);const lx=Math.min(X(HW(hy)+2.4),Wd-196);if(sA)o+=tag(lx,ly,'positioning strap','var(--strap)');if(sB)o+=tag(lx,ly+(sA?26:0),'fall restriction device','var(--frd)')}
+ if(mode==='cut'&&(P.done||P.anim)&&P.prot){const y0=Y(10),y1=Y(P.hy),lx=X(-HW(10))-.9*u;o+=`<line x1="${lx}" x2="${lx}" y1="${y0}" y2="${y1}" style="stroke:var(--ff)" stroke-width="3"/><line x1="${lx-6}" x2="${lx+6}" y1="${y0}" y2="${y0}" style="stroke:var(--ff)" stroke-width="3"/><line x1="${lx-6}" x2="${lx+6}" y1="${y1}" y2="${y1}" style="stroke:var(--ff)" stroke-width="3"/><text x="${lx-10}" y="${(y0+y1)/2+4}" text-anchor="end" font-size="13" font-weight="800" style="fill:var(--ff)">${f(10-P.hy)}</text>`}
+ const pill=(cx,cy,t,bg,fg)=>`<rect x="${cx-54}" y="${cy-20}" width="108" height="28" rx="14" style="fill:${bg}"/><text x="${cx}" y="${cy}" text-anchor="middle" font-size="15" font-weight="900" style="fill:${fg}">${t}</text>`;
+ if(mode==='cut'&&P.land)o+=pill(X(HW(hy)+1.5),Y(1.5),T.hit,'var(--bad)','#fff');
+ if(mode==='arm'&&lost)o+=pill(X(-HW(hy)-2.6),Y(hy+1.5),'NO TIE','var(--bad)','#fff');
+ if(mode==='arm'&&won)o+=pill(X(-HW(hy)-2.6),Y(hy+1.5),'CLEAN','var(--ok)','var(--onAccent)');
+ el.innerHTML=o;
+}
+function readCut(){const prot=$('pA').checked||$('pB').checked;$('oS').textContent=f(+$('pS').value);$('pS').disabled=!prot;
+ const pre=prot?f(+$('pS').value):'to ground',now=P.done?(P.prot?f(10-P.hy):'to ground'):P.anim?f(10-P.hy):'—';
+ $('read').innerHTML=[['Free fall (this setup)',pre,'OSHA max 2 ft'],['Free fall (live)',now,P.anim?'sliding':P.done?'stopped':'waiting'],['Devices on',String(($('pA').checked?1:0)+($('pB').checked?1:0)),'strap and fall restriction'],['Hip height',f(10),'above ground']]
+ .map(([k,v,n])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join('');
+ const v=[];if(!prot)v.push(['bad','Nothing on the pole. A cutout means a fall to the ground.','1910.269(g)(2)(iv)(C)(2) and (C)(3): fall protection above 4 ft, and while climbing or changing location']);
+ else{const ff=+$('pS').value;v.push(ff>2?['bad',`Free fall of ${f(ff)} is over the 2 ft limit for work positioning.`,'1910.269(g)(2)(iv)(D)']:['ok',`Free fall of ${f(ff)} is within the 2 ft limit.`,'1910.269(g)(2)(iv)(D)'])}
+ v.push(['','Inspect work-positioning equipment before use each day. If it isn\'t in safe working condition, don\'t use it.','1910.269(g)(2)(iv)(A)']);
+ $('vds').innerHTML=v.map(([c,a,b])=>`<div class="vd ${c}">${a}<span class="cite">${b}</span></div>`).join('');
+ phase(['Gaffs cut out','Sliding',prot?'Device grabs':'Hits the ground'],P.done?2:P.anim?(10-P.hy<.08?0:1):-1,P.done&&(!P.prot||10-P.hy>2))}
+function resetCut(){P={hy:10,anim:false,t:0,slide:0,done:false,prot:true,land:false};readCut();pdraw(pm,'cut')}
+['pA','pB','pS'].forEach(k=>$(k).oninput=()=>{gen++;clearTimeout(kickT);resetCut();kick()});
+function cutGo(){clearTimeout(kickT);resetCut();P.prot=$('pA').checked||$('pB').checked;P.slide=P.prot?+$('pS').value:10-3.25;P.anim=true;let last=performance.now();const g=++gen;
+ const st=ts=>{if(g!==gen)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;P.t+=dt*($('slow').checked?.35:.8);let d=.5*G*P.t*P.t;
+  if(d>=P.slide){d=P.slide;P.anim=false;P.done=true;if(!P.prot)P.land=true;P.hy=10-d;pdraw(pm,'cut');readCut();if($('live').checked)kickT=setTimeout(cutGo,1600);return}
+  P.hy=10-d;pdraw(pm,'cut');readCut();requestAnimationFrame(st)};requestAnimationFrame(st)}
+const STEPS=[['climb','Climb past the arm'],['relA','Release positioning strap'],['setA','Set positioning strap above the arm'],['setB','Set fall restriction device above the arm'],['relB','Release fall restriction device']];
+let plog=[];
+function pvd(list){$('pvds').innerHTML=list.map(([c,a,b])=>`<div class="vd ${c}">${a}${b?`<span class="cite">${b}</span>`:''}</div>`).join('')}
+function resetArm(){A={on:true,at:'below'};B={on:false,at:null};WS='below';hyArm=10.3;lost=false;won=false;plog=[];renderArm();pvd([['','You\'re below the crossarm on your positioning strap. Get above it with your strap set again, without ever having nothing on the pole.','1910.269(g)(2)(iv)(C)(3)']]);pdraw(ps,'arm')}
+function renderArm(){$('psteps').innerHTML=STEPS.map(([k,t])=>`<button class="btn" data-k="${k}" ${lost||won?'disabled':''}>${t}</button>`).join('');$('plog').innerHTML=plog.map(x=>`<li>${x}</li>`).join('')}
+function fail(msg){lost=true;renderArm();pvd([['bad',msg,'1910.269(g)(2)(iv)(C)(3): fall protection required while climbing or changing location']]);pdraw(ps,'arm')}
+const note=m=>pvd([['',m,'']]);
+$('psteps').onclick=e=>{const b=e.target.closest('button');if(!b||lost||won)return;const k=b.dataset.k,t=b.textContent;
+ if(k==='setB'){if(B.on)return note('Fall restriction device is already on.');B={on:true,at:'above'};plog.push(t)}
+ else if(k==='relA'){if(!A.on)return note('Positioning strap is already off.');if(!B.on){plog.push(t);return fail('You released your only device. Nothing is holding you to the pole.')}A.on=false;plog.push(t)}
+ else if(k==='climb'){if(WS==='above')return note('You\'re already above the arm.');if(A.on&&A.at==='below')return note('Your positioning strap is still wrapped below the arm. It won\'t climb past it.');if(!(B.on&&B.at==='above')){plog.push(t);return fail('You climbed with nothing set above the arm.')}
+  plog.push(t);renderArm();const h0=hyArm,h1=17.9,t0=performance.now();const st=ts=>{const k2=Math.min(1,(ts-t0)/1300);hyArm=h0+(h1-h0)*(1-Math.cos(k2*Math.PI))/2;pdraw(ps,'arm');if(k2<1)requestAnimationFrame(st);else{WS='above';B.at='above';chk()}};requestAnimationFrame(st);return}
+ else if(k==='setA'){if(WS==='below')return note(A.on?'Your positioning strap is already set below the arm.':'Get above the arm first, then set the strap.');if(A.on)return note('Positioning strap is already set.');A={on:true,at:'above'};plog.push(t)}
+ else if(k==='relB'){if(!B.on)return note('Fall restriction device is already off.');if(!A.on){plog.push(t);return fail('You released your only device. Nothing is holding you to the pole.')}B={on:false,at:null};plog.push(t)}
+ chk()};
+function chk(){if(WS==='above'&&A.on&&A.at==='above'){won=true;pvd([['ok','Above the arm and back on your positioning strap. You were tied to the pole the whole way.','1910.269(g)(2)(iv)(C)(3)']])}else pvd([['','So far so good. You still have something on the pole.','1910.269(g)(2)(iv)(C)(3)']]);renderArm();pdraw(ps,'arm')}
+$('parst').onclick=resetArm;
+const SN=[['Straight onto the strap\'s webbing',0],['Onto another snaphook',0],['A D-ring that already has a snap on it',0],['A horizontal lifeline',0],['Anything that could push the keeper open',0],['An empty D-ring on your harness or belt',1]];
+$('snaps').innerHTML=SN.map(([t,ok],i)=>`<button class="snap" data-i="${i}">${t}<span class="ans">${ok?'Not on OSHA\'s prohibited list in (F). Locking snaphook requirements are in (g)(2)(iii).':'Not allowed, unless it\'s a locking snaphook designed for that connection.'}</span></button>`).join('');
+$('snaps').onclick=e=>{const b=e.target.closest('.snap');if(!b)return;b.classList.add('open',SN[+b.dataset.i][1]?'yes':'no')};
+new ResizeObserver(()=>{drawBg(pbg);pdraw(ps,'arm')}).observe(ps);
+new ResizeObserver(()=>{if(S.sys==='pos')pdraw(pm,'cut')}).observe(pm);
+resetArm();
+
+sync();kick();
 }
 </script>
-
 </body>
 </html>
