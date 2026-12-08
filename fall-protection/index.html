@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fall Protection: Swing and OSHA Rules</title>
+<meta name="claude:search" content="Interactive swing fall visual for lineworkers. Adjust lanyard length, anchor height and sideways offset, then drop the worker to see free fall, swing drop and obstruction strikes checked against OSHA limits. Includes an OSHA-only reference card on pole inspection, pole testing, climbing fall protection, personal fall arrest and work positioning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: professional training reference. IDEA: a tailboard card plus a live side-view rigging diagram.
+   PICTURE: the swing fall diagram. COLOUR/TYPE: navy field, white panels, safety orange accent; Barlow Condensed + Barlow.
+   LAYOUT: diagram first with controls beside it, reference cards below. */
+:root{color-scheme:light dark;--rad:8px;--head:'Barlow Condensed',Arial Narrow,sans-serif;--body:'Barlow',Arial,sans-serif;
+--bg:light-dark(#eef2f7,#0b1524);--ink:light-dark(#0d1b2e,#e8eef6);--panel:light-dark(#ffffff,#13223a);--line:light-dark(#c9d3e0,#26395a);
+--hdr:#0d1b2e;--hdrInk:#ffffff;--accent:light-dark(#d9570b,#ff8a3d);--onAccent:#ffffff;
+--grid:light-dark(#edf1f6,#182a45);--struct:light-dark(#6b4a2b,#9c7146);--obs:light-dark(#8a6a48,#7a5c3d);--arc:light-dark(#2d6cdf,#6fa3ff);--ff:light-dark(#d9570b,#ff8a3d);
+--decel:light-dark(#f2c14e,#a07c1f);--lan:light-dark(#1d2b3f,#cfd8e4);--limb:light-dark(#2f3e52,#9fb0c6);--shirt:light-dark(#3d5a80,#5b7fae);--skin:#e0b48c;--hat:#f5f7fa;
+--sky1:light-dark(#9cc8ee,#071327);--sky2:light-dark(#e9f3fb,#1d3456);--cloud:light-dark(#ffffff,#2b4266);--scenery:light-dark(#5d7187,#4d6688);--stars:0;
+--wood1:#a87b4f;--wood2:#6e4b2c;--wood3:#4c321c;--strap:#f2a516;--pack:#1d2b3f;--shirt2:light-dark(#2c4566,#466a99);--pants:#2b3a4f;--harness:#f2b416;--glove:#c9a36b;
+--bad:light-dark(#c0261d,#ff6b5e);--badBg:light-dark(#fdecea,#3a1717);--badInk:light-dark(#7d1610,#ffd2cd);--ok:light-dark(#1f7a45,#4fd18b);--okBg:light-dark(#e8f6ee,#0f2e1e);--okInk:light-dark(#145230,#c9f2da)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--head);line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.band{background:var(--hdr);color:var(--hdrInk);padding-bottom:18px}
+header .wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:clamp(28px,4.4vw,46px)}
+header p{margin:6px 0 0;opacity:.85;max-width:62ch}
+header .logo{flex:none;width:58px;height:58px}
+header .back{flex-basis:100%;color:inherit;font-weight:700;text-decoration:none;opacity:.9;min-height:44px;display:flex;align-items:center}
+</style>
+<header class="band"><div class="wrap"><a class="back" href="../">&larr; All tools</a><svg class="logo" viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" rx="8" fill="#ff8a3d"/><path d="M22 12h16a10 10 0 0 1 10 10v16a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10V22a10 10 0 0 1 10-10z" fill="none" stroke="#0d1b2e" stroke-width="5"/><path d="M30 6v14" stroke="#0d1b2e" stroke-width="5" stroke-linecap="round"/></svg><div><h1>Fall Protection: Swing Falls and OSHA Rules</h1><p>Set up the tie-off, drop the worker, and see where the fall goes. The rules below are OSHA only, with the paragraph cited on every line.</p></div></div></header>
+
+<style>
+.sim{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--sky2);border:1px solid var(--line);border-radius:var(--rad);position:relative;min-height:420px;height:min(62vh,560px);overflow:hidden}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.tw{animation:tw 3s ease-in-out infinite}@keyframes tw{50%{opacity:.15}}
+.ff{transform-box:fill-box;animation:ffl 6s ease-in-out infinite}@keyframes ffl{0%,100%{transform:translate(0,0);opacity:.25}50%{transform:translate(14px,-20px);opacity:1}}
+.ctl{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:16px;display:grid;gap:12px}
+.ctl label{display:grid;gap:2px;font-size:14px}
+.ctl label b{font-weight:600}
+.ctl label span{float:right;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700}
+input[type=range]{width:100%;height:32px;accent-color:var(--accent)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button,.btn{font:600 15px var(--body);min-height:44px;padding:8px 14px;border-radius:var(--rad);border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.go{background:var(--accent);color:var(--onAccent);border-color:var(--accent);font-size:17px;flex:1}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chk{display:flex!important;grid-auto-flow:column;align-items:center;gap:8px!important}
+.chk input{width:22px;height:22px;accent-color:var(--accent)}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+@media(max-width:520px){.read{grid-template-columns:minmax(0,1fr)}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:10px 12px}
+.stat .k{font-size:13px;opacity:.8}
+.stat .v{font:700 clamp(22px,3vw,28px)/1.1 var(--head);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat .n{font-size:13px;opacity:.8}
+.verdicts{display:grid;gap:8px;margin-top:12px}
+.vd{border-radius:var(--rad);padding:10px 12px;font-size:15px;border:1px solid var(--line);background:var(--panel)}
+.vd.bad{background:var(--badBg);border-color:var(--bad);color:var(--badInk)}
+.vd.ok{background:var(--okBg);border-color:var(--ok);color:var(--okInk)}
+.vd .cite{display:block;font-size:13px;opacity:.85;margin-top:2px}
+.note{font-size:13px;opacity:.8;margin:10px 0 0}
+</style>
+<section class="band"><div class="wrap">
+<h2 style="font-size:clamp(24px,3vw,34px);margin-bottom:12px">Swing fall visual</h2>
+<div class="sim">
+  <div>
+    <div class="stage"><svg id="bg" aria-hidden="true"></svg><svg id="s" role="img" aria-label="Swing fall diagram"></svg></div>
+    <div class="read" id="read"></div>
+    <div class="verdicts" id="vds"></div>
+    <p class="note">The diagram shows geometry only. It isn't a fall clearance calculation, and it leaves out lanyard elongation and shock absorber deployment. OSHA limits are applied to free fall only.</p>
+  </div>
+  <div class="ctl">
+    <div><b style="font-size:14px">Scenario</b><div class="seg" id="presets" style="margin-top:6px"></div></div>
+    <div><b style="font-size:14px">System</b><div class="seg" id="sys" style="margin-top:6px">
+      <button data-v="pfas" aria-pressed="true">Fall arrest</button><button data-v="pos" aria-pressed="false">Work positioning</button></div></div>
+    <label><b>Lanyard length <span id="oL"></span></b><input id="L" type="range" min="2" max="6" step="0.5" value="6"></label>
+    <label><b>Anchor height vs. D-ring <span id="oH"></span></b><input id="H" type="range" min="-5" max="5" step="0.5" value="3"></label>
+    <label><b>Sideways distance from anchor <span id="oD"></span></b><input id="D" type="range" min="0" max="6" step="0.25" value="0.5"></label>
+    <label class="chk"><input id="obOn" type="checkbox"> <b>Show obstruction (pole / structure)</b></label>
+    <label id="obWrap"><b>Obstruction position <span id="oX"></span></b><input id="X" type="range" min="-6" max="6" step="0.25" value="-1.5"></label>
+    <label class="chk"><input id="slow" type="checkbox" checked> <b>Slow motion</b></label>
+    <div class="row"><button class="btn go" id="go">Drop worker</button><button class="btn" id="reset">Reset</button></div>
+  </div>
+</div>
+</div></section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:18px}
+.card h3{font-size:24px}
+.card .tag{font-size:14px;opacity:.85;margin:4px 0 10px}
+.card ul{margin:0;padding-left:18px;display:grid;gap:8px}
+.card li .c{display:inline-block;font-size:12.5px;font-weight:700;color:var(--accent);white-space:nowrap}
+.foot{font-size:14px;opacity:.85;max-width:80ch}
+.foot a{color:var(--accent)}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2 style="font-size:clamp(24px,3vw,34px);margin-bottom:6px">OSHA reference card</h2>
+<p style="margin:0 0 16px;opacity:.85">Paraphrased from the regulation. Paragraph numbers are on every line.</p>
+<div class="cards" id="cards"></div>
+<p class="foot" style="margin-top:18px">Your employer's fall protection program may be stricter than OSHA. Follow it. Source text: <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.269">29 CFR 1910.269</a>, <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.269AppD">1910.269 Appendix D</a>, <a href="https://www.law.cornell.edu/cfr/text/29/1910.140">29 CFR 1910.140</a>, <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910SubpartIAppC">1910 Subpart I Appendix C</a>. Paraphrased; check the current text before relying on it.</p>
+</div></section>
+
+<script>
+function drawBg(el){
+ const W=el.clientWidth,Hh=el.clientHeight;if(!W)return;
+ const cs=getComputedStyle(document.documentElement),STARS=+cs.getPropertyValue('--stars')||0,FOREST=+cs.getPropertyValue('--forest')||0;
+ const id=el.id,r=(i)=>{const x=Math.sin(i*127.1+311.7+id.length*17)*43758.5453;return x-Math.floor(x)};
+ let o=`<defs><linearGradient id="${id}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+ <radialGradient id="${id}mg"><stop offset="0" stop-color="#fff4c8" stop-opacity=".55"/><stop offset="1" stop-color="#fff4c8" stop-opacity="0"/></radialGradient>
+ <radialGradient id="${id}md" cx=".4" cy=".35"><stop offset="0" stop-color="#fffbe9"/><stop offset="1" stop-color="#e2d4a6"/></radialGradient>
+ <radialGradient id="${id}v" cx=".5" cy=".45" r=".78"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+ <radialGradient id="${id}sg"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.45"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></radialGradient>
+ <filter id="${id}bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter></defs>
+ <rect width="${W}" height="${Hh}" fill="url(#${id}k)"/>`;
+ if(STARS){for(let i=0;i<90;i++)o+=`<circle class="${i%3?'':'tw'}" style="animation-delay:${(r(i+5)*4).toFixed(2)}s" cx="${r(i)*W}" cy="${r(i+99)*Hh*.7}" r="${.5+r(i+7)*1.3}" fill="#fff" opacity="${.25+r(i+3)*.6}"/>`;
+  const mr=Math.min(W,Hh)*.075,mx=W*.82,my=Hh*.17;
+  o+=`<circle cx="${mx}" cy="${my}" r="${mr*3.2}" fill="url(#${id}mg)"/><circle cx="${mx}" cy="${my}" r="${mr}" fill="url(#${id}md)"/><circle cx="${mx-mr*.3}" cy="${my-mr*.2}" r="${mr*.18}" fill="#cbbd8c" opacity=".7"/><circle cx="${mx+mr*.35}" cy="${my+mr*.3}" r="${mr*.12}" fill="#cbbd8c" opacity=".7"/><circle cx="${mx+mr*.1}" cy="${my-mr*.45}" r="${mr*.08}" fill="#cbbd8c" opacity=".7"/>`}
+ else{for(let i=0;i<4;i++){const cx=r(i+40)*W,cy=Hh*(.08+r(i+50)*.3),q=30+r(i+60)*40;o+=`<g opacity=".55" fill="var(--cloud)"><ellipse cx="${cx}" cy="${cy}" rx="${q*1.6}" ry="${q*.45}"/><ellipse cx="${cx-q*.5}" cy="${cy-q*.2}" rx="${q*.7}" ry="${q*.45}"/><ellipse cx="${cx+q*.4}" cy="${cy-q*.3}" rx="${q*.8}" ry="${q*.5}"/></g>`}}
+ const pines=(base,h,fill,op,seed,n,edge)=>{let s='';for(let i=0;i<n;i++){let x=r(seed+i)*W;if(edge){x=i%2?W*(.9+r(seed+i)*.12):W*(r(seed+i)*.1)}const ph=h*(.7+r(seed+i+30)*.5),pw=ph*.36;
+   let d=`M${x} ${base-ph}`;for(let k=1;k<=4;k++){const yy=base-ph+ph*k/4.2,ww=pw*k/4;d+=` L${x+ww} ${yy} L${x+ww*.45} ${yy}`}d+=` L${x+pw*.12} ${base} L${x-pw*.12} ${base}`;for(let k=4;k>=1;k--){const yy=base-ph+ph*k/4.2,ww=pw*k/4;d+=` L${x-ww*.45} ${yy} L${x-ww} ${yy}`}
+   s+=`<path d="${d}Z" style="fill:${fill}" opacity="${op}"/>`}return s};
+ if(FOREST){o+=`<ellipse cx="${W*.3}" cy="${Hh*.7}" rx="${W*.5}" ry="${Hh*.07}" fill="#9fd3a8" opacity=".07" filter="url(#${id}bl)"/>`;o+=pines(Hh*.82,Hh*.26,'var(--pine1)',.8,10,18)}
+ const by=Hh*.86,tw=[.12,.47,.82];let sce='';
+ tw.forEach(t=>{const tx=W*t,th=Hh*.22;sce+=`<path d="M${tx-th*.16} ${by} L${tx-th*.05} ${by-th} L${tx+th*.05} ${by-th} L${tx+th*.16} ${by} M${tx-th*.12} ${by-th*.3} L${tx+th*.12} ${by-th*.3} M${tx-th*.3} ${by-th*.78} L${tx+th*.3} ${by-th*.78} M${tx-th*.1} ${by-th*.55} L${tx+th*.1} ${by-th*.55} M${tx-th*.14} ${by} L${tx+th*.08} ${by-th*.55} M${tx+th*.14} ${by} L${tx-th*.08} ${by-th*.55}" fill="none" stroke="var(--scenery)" stroke-width="2"/>`});
+ for(let k=0;k<2;k++){const yy=by-Hh*.22*.78+4;const xs=[-.2,...tw,1.2].map(t=>W*t);for(let j=0;j<xs.length-1;j++){const xa=xs[j]+(k?Hh*.066:-Hh*.066),xb=xs[j+1]+(k?Hh*.066:-Hh*.066);sce+=`<path d="M${xa} ${yy} Q${(xa+xb)/2} ${yy+Hh*.05} ${xb} ${yy}" fill="none" stroke="var(--scenery)" stroke-width="1.2"/>`}}
+ o+=`<g opacity="${FOREST?.7:.5}">${sce}</g>`;
+ if(FOREST){o+=pines(Hh*.95,Hh*.3,'var(--pine2)',1,60,12);
+  o+=`<ellipse cx="${W*.65}" cy="${Hh*.88}" rx="${W*.55}" ry="${Hh*.06}" fill="#bfe8c4" opacity=".09" filter="url(#${id}bl)"/>`;
+  o+=`<rect x="0" y="${Hh*.93}" width="${W}" height="${Hh*.07}" style="fill:var(--pine3)"/>`;
+  for(let i=0;i<7;i++){const mx=W*(.04+r(i+300)*.92),ms=8+r(i+310)*10,my=Hh*.95;o+=`<circle cx="${mx}" cy="${my-ms}" r="${ms*2.4}" fill="url(#${id}sg)"/><rect x="${mx-ms*.22}" y="${my-ms*1.1}" width="${ms*.44}" height="${ms*1.1}" rx="${ms*.15}" fill="#efe6d2"/><path d="M${mx-ms} ${my-ms} Q${mx} ${my-ms*2.3} ${mx+ms} ${my-ms} Z" style="fill:var(--hat)"/><circle cx="${mx-ms*.35}" cy="${my-ms*1.35}" r="${ms*.13}" fill="#fff"/><circle cx="${mx+ms*.3}" cy="${my-ms*1.5}" r="${ms*.1}" fill="#fff"/>`}
+  o+=pines(Hh*1.04,Hh*.5,'var(--pine3)',1,90,4,true);
+  for(let i=0;i<16;i++)o+=`<g class="ff" style="animation-delay:${(r(i+400)*5).toFixed(2)}s;animation-duration:${(4+r(i+410)*4).toFixed(2)}s"><circle cx="${r(i+420)*W}" cy="${Hh*(.45+r(i+430)*.45)}" r="7" fill="url(#${id}sg)"/><circle cx="${r(i+420)*W}" cy="${Hh*(.45+r(i+430)*.45)}" r="1.8" style="fill:var(--accent)"/></g>`;
+  o+=`<rect width="${W}" height="${Hh}" fill="url(#${id}v)"/>`}
+ else o+=`<rect x="0" y="${by}" width="${W}" height="${Hh-by}" style="fill:var(--scenery)" opacity=".18"/>`;
+ el.innerHTML=o;
+}
+</script>
+<script>
+{
+const T={"c1": "Pole inspection", "c1t": "Before climbing: can the pole take the load?", "c2": "Pole testing", "c2t": "Methods from 1910.269 Appendix D", "c3": "Climbing and elevated work", "c3t": "When fall protection is required", "c4": "Personal fall arrest limits", "c4t": "1910.140 performance criteria", "c5": "Work positioning", "c5t": "Pole straps, fall restriction and snaphooks", "c6": "Swing and clearance", "c6t": "Appendix C guidance (non-mandatory)", "p1": "Anchor overhead", "p2": "Anchor level, worker offset", "p3": "Anchor below D-ring", "p4": "Swing into pole", "r1": "Free fall", "r2": "Swing drop", "r3": "D-ring drop before decel", "r4": "Swing width", "hit": "STRIKE"};
+const CARDS=[
+ {h:T.c1,t:T.c1t,i:[
+  ["Before anyone climbs, or installs or removes equipment, the employer must make sure the pole or tower can take the added or unbalanced load. If it can't, it must be braced or otherwise supported so it doesn't fail.","1910.269(q)(1)(i)"],
+  ["A qualified employee should look for: buckling or an unusual lean at the ground line, horizontal cracks across the grain, holes and woodpecker holes, shell rot and decay, large or clustered knots, an old ground line well above grade, soft, wet or loose soil, and burn marks.","App. D, II A–H"],
+  ["Vertical cracks usually aren't a defect, but keep gaffs out of them.","App. D, II B"],
+  ["Shell rot and decay are cutout hazards.","App. D, II D"],
+  ["Any one of those conditions means the pole may not be safe to climb or work from.","App. D, fn. 2"]]},
+ {h:T.c2,t:T.c2t,i:[
+  ["Hammer test: rap sharply with a hammer of about 3 lb, starting near the ground line and working up and around the pole to about 6 ft. Sound wood gives a clear sound and a sharp rebound. Decay sounds dull or rebounds less.","App. D, III A"],
+  ["Prod as near the ground line as possible with a pole prod or a screwdriver with a blade at least 5 in long. Substantial decay means the pole is unsafe.","App. D, III A"],
+  ["Rocking test: push with a pike pole or pull with a rope, horizontally and perpendicular to the line. Use care so the lines don't swing together. If the pole cracks, it is unsafe.","App. D, III B"],
+  ["An unsafe pole can be secured with a line truck boom, ropes or guys, or by lashing a new pole alongside it. If a new pole is lashed alongside, work from the new one.","1926 Subpart V App. D, I"]]},
+ {h:T.c3,t:T.c3t,i:[
+  ["Since April 1, 2015, every qualified employee climbing or changing location on poles, towers or similar structures must use fall protection, unless the employer shows that fall protection is infeasible or creates a greater hazard.","1910.269(g)(2)(iv)(C)(3)"],
+  ["More than 4 ft up on a pole, tower or similar structure: use a personal fall arrest system, work-positioning equipment or a fall restraint system, as appropriate.","1910.269(g)(2)(iv)(C)(2)"],
+  ["Trainees and other unqualified employees must use fall protection above 4 ft until they are proficient.","1910.269(g)(2)(iv)(C) note"],
+  ["Aerial lift: use a travel restraint system or a personal fall arrest system.","1910.269(g)(2)(iv)(C)(1)"],
+  ["Inspect work-positioning equipment before use each day. Equipment that isn't in safe working condition may not be used.","1910.269(g)(2)(iv)(A)"]]},
+ {h:T.c4,t:T.c4t,i:[
+  ["Free fall: 6 ft maximum, and the worker must not contact a lower level.","1910.140(d)(2)(ii)"],
+  ["Maximum arresting force: 1,800 lb.","1910.140(d)(1)(i)"],
+  ["Maximum deceleration distance: 3.5 ft.","1910.140(d)(1)(ii)"],
+  ["Anchorage: at least 5,000 lb per employee attached.","1910.140(c)(13)(i)"],
+  ["Snaphook and carabiner gates must withstand 3,600 lb.","1910.140(c)(9)"],
+  ["Body belts are prohibited as part of a personal fall arrest system.","1910.140(d)(3)"],
+  ["Where there is a flame or arc hazard, fall arrest equipment must pass a drop test after exposure to an arc of 40 ±5 cal/cm².","1910.269(g)(2)(ii)"]]},
+ {h:T.c5,t:T.c5t,i:[
+  ["Rig work positioning so free fall is no more than 2 ft.","1910.269(g)(2)(iv)(D)"],
+  ["Anchorage must hold twice the potential impact load or 3,000 lbf, whichever is greater. Wood-pole fall restriction devices that meet ASTM F887-12e1, used per the manufacturer's instructions, are deemed to meet this.","1910.269(g)(2)(iv)(E)"],
+  ["Unless it's a locking snaphook designed for the connection, don't hook it directly to webbing, rope or wire rope, to another snaphook, to a D-ring that already has a connector on it, to a horizontal lifeline, or to anything that could press the keeper open.","1910.269(g)(2)(iv)(F)"]]},
+ {h:T.c6,t:T.c6t,i:[
+  ["Consider tie-offs that minimize exaggerated swinging, and obstructions in the fall path.","App. C (p)"],
+  ["The tie-off point should be at or above where the fall arrest equipment connects to the harness. Tying off to the walking-working surface often gives a free fall of more than 6 ft.","App. C (n)"],
+  ["Total fall distance = free fall plus elongation and deceleration. Keep enough distance for all of that between the worker and any obstruction below.","App. C (o)"],
+  ["Appendix C is non-mandatory guidance.","App. C"]]}
+];
+document.getElementById('cards').innerHTML=CARDS.map(c=>`<article class="card"><h3>${c.h}</h3><p class="tag">${c.t}</p><ul>${c.i.map(([a,b])=>`<li>${a} <span class="c">${b}</span></li>`).join('')}</ul></article>`).join('');
+
+const PRE=[
+ {n:T.p1,L:6,H:3,D:.5,ob:false,X:-1.5},
+ {n:T.p2,L:6,H:0,D:4,ob:false,X:-1.5},
+ {n:T.p3,L:6,H:-3,D:1,ob:false,X:-1.5},
+ {n:T.p4,L:6,H:2,D:4.5,ob:true,X:-1.25}
+];
+const $=id=>document.getElementById(id);
+const S={L:6,H:3,D:.5,ob:false,X:-1.5,sys:'pfas'};
+let anim=null,simT=0,last=0;
+$('presets').innerHTML=PRE.map((p,i)=>`<button data-i="${i}" aria-pressed="${i==0}">${p.n}</button>`).join('');
+$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[+b.dataset.i];Object.assign(S,{L:p.L,H:p.H,D:p.D,ob:p.ob,X:p.X});[...$('presets').children].forEach(x=>x.setAttribute('aria-pressed',x===b));sync();stop()};
+$('sys').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sys=b.dataset.v;[...$('sys').children].forEach(x=>x.setAttribute('aria-pressed',x===b));calc();draw()};
+function clamp(){S.H=Math.max(-(S.L-.5),Math.min(S.L-.5,S.H));const dm=Math.sqrt(Math.max(0,S.L*S.L-S.H*S.H))-.05;S.D=Math.max(0,Math.min(dm,S.D))}
+function sync(){clamp();$('L').value=S.L;$('H').value=S.H;$('D').value=S.D;$('D').max=S.L;$('X').value=S.X;$('X').min=-S.L;$('X').max=S.L;$('obOn').checked=S.ob;$('obWrap').style.display=S.ob?'':'none';calc();draw()}
+['L','H','D','X'].forEach(k=>$(k).oninput=()=>{S[k]=+$(k).value;[...$('presets').children].forEach(x=>x.setAttribute('aria-pressed','false'));stop();sync()});
+$('obOn').onchange=()=>{S.ob=$('obOn').checked;stop();sync()};
+const f=v=>(Math.round(v*10)/10).toFixed(1)+' ft';
+let R={};
+function calc(){
+ const{L,H,D}=S,root=Math.sqrt(L*L-D*D);
+ R.ff=Math.max(0,root-H);R.sd=L-root;R.th=Math.asin(D/L);R.total=R.ff+R.sd;R.root=root;
+ R.hit=null;
+ if(S.ob&&D>0){const xc=S.X+1.05; // worker center when body meets obstruction face (drawing widths)
+  if(xc<D&&xc>-D)R.hit={th:Math.asin(Math.max(-1,Math.min(1,xc/L)))}}
+ $('oL').textContent=f(L);$('oH').textContent=(H>0?'+':'')+f(H)+(H>0?' above':H<0?' below':' level');$('oD').textContent=f(D);$('oX').textContent=(S.X>0?'+':'')+f(S.X);
+ const lim=S.sys==='pfas'?6:2,cite=S.sys==='pfas'?'1910.140(d)(2)(ii)':'1910.269(g)(2)(iv)(D)';
+ $('read').innerHTML=[
+  [T.r1,f(R.ff),`OSHA max ${lim} ft`],[T.r2,f(R.sd),'added by the swing'],
+  [T.r3,f(R.total),'+ up to 3.5 ft deceleration allowed'],[T.r4,f(D*2),'side to side, ideal swing']
+ ].map(([k,v,n])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join('');
+ const v=[];
+ v.push(R.ff>lim?['bad',`Free fall of ${f(R.ff)} is over the ${lim} ft limit.`,cite]:['ok',`Free fall of ${f(R.ff)} is within the ${lim} ft limit.`,cite]);
+ if(H<0)v.push(['bad','Anchor is below the harness connection. Tie-off should be at or above it.','App. C (n), non-mandatory']);
+ if(S.ob)v.push(R.hit?['bad','The swing hits the obstruction.','App. C (p), non-mandatory: consider obstructions in the fall path']:['ok','The swing path misses the obstruction.','App. C (p)']);
+ if(D>0)v.push(['',`Being ${f(D)} off to the side adds ${f(R.sd)} of swing drop and a ${f(D*2)} swing. Less offset, less swing.`,'App. C (p), non-mandatory: minimize exaggerated swinging']);
+ $('vds').innerHTML=v.map(([c,a,b])=>`<div class="vd ${c}">${a}<span class="cite">${b}</span></div>`).join('');
+}
+function pos(t){ // returns D-ring position relative to anchor (ft, y up) and phase
+ const g=32.2,{L,H,D}=S;const yT=-R.root;const tf=Math.sqrt(2*R.ff/g);
+ if(t<tf)return{x:D,y:-H-.5*g*t*t,ph:0};
+ const w=Math.sqrt(g/L),tt=t-tf;
+ let th=R.th*Math.exp(-.12*tt)*Math.cos(w*tt);
+ if(R.hit){const tHit=Math.acos(Math.max(-1,Math.min(1,R.hit.th/R.th)))/w;if(tt>=tHit)return{x:L*Math.sin(R.hit.th),y:-L*Math.cos(R.hit.th),ph:3}}
+ return{x:L*Math.sin(th),y:-L*Math.cos(th),ph:tt>8?2:1};
+}
+const svg=$('s');let trail=[],hitAt=0,frozen=false;
+const rnd=(i)=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+function draw(){
+ const W=svg.clientWidth,Hh=svg.clientHeight;if(!W)return;
+ const cs=getComputedStyle(document.documentElement),STARS=+cs.getPropertyValue('--stars')||0;
+ const{L,H,D}=S;const span=L*2+3;const sc=Math.min(W/span,(Hh-34)/(Math.max(0,-H)+2.9+L+4.2));
+ const ax=W/2,ay=22+sc*(Math.max(0,-H)+2.9);
+ const X=x=>ax+x*sc,Y=y=>ay-y*sc,u=sc;
+ const p=(anim||frozen)?pos(simT):{x:D,y:-H,ph:-1};
+ if(anim&&p.ph!==3){trail.push([p.x,p.y]);if(trail.length>16)trail.shift()}else if(!anim&&!frozen)trail=[];
+ let sx=0,sy=0;if(p.ph===3&&hitAt){const k=Math.max(0,1-(performance.now()-hitAt)/450);sx=Math.sin(performance.now()/18)*7*k;sy=Math.cos(performance.now()/23)*4*k}
+ let o=`<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+ <linearGradient id="wood" x1="0" x2="1"><stop offset="0" style="stop-color:var(--wood3)"/><stop offset=".4" style="stop-color:var(--wood1)"/><stop offset="1" style="stop-color:var(--wood2)"/></linearGradient>
+ <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8dee6"/><stop offset=".5" stop-color="#8d99a8"/><stop offset="1" stop-color="#56616f"/></linearGradient>
+ <linearGradient id="torso" x1="0" x2="1"><stop offset="0" style="stop-color:var(--shirt)"/><stop offset="1" style="stop-color:var(--shirt2)"/></linearGradient>
+ <linearGradient id="hatg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".5" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+ <radialGradient id="glow"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.6"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></radialGradient>
+ <radialGradient id="moon"><stop offset="0" stop-color="#fff8e0"/><stop offset=".7" stop-color="#f1e6c0"/><stop offset="1" stop-color="#f1e6c0" stop-opacity="0"/></radialGradient>
+ <pattern id="hz" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="14" style="fill:var(--decel)"/></pattern>
+ <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="3" dy="4" stdDeviation="2.5" flood-opacity=".35"/></filter>
+ </defs>`;
+ o+=`<g transform="translate(${sx} ${sy})">`;
+ // ruler
+ for(let i=0;i<=Math.ceil(L+4);i++){const yy=Y(-i);o+=`<line x1="0" x2="${i%2?8:14}" y1="${yy}" y2="${yy}" stroke="var(--ink)" stroke-width="1.5" opacity=".55"/>`;if(i%2==0&&i)o+=`<text x="18" y="${yy+4}" font-size="12" fill="var(--ink)" opacity=".75">${i} ft</text>`;o+=`<line x1="40" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--grid)" stroke-width="1" opacity=".5"/>`}
+ // obstruction: wood pole
+ if(S.ob){const px=X(S.X),pw=.9*u;let g='';for(let i=0;i<6;i++){const gx=px-pw*.35+rnd(i+200)*pw*.7;g+=`<path d="M${gx} 0 Q${gx+3} ${Hh*.3} ${gx-2} ${Hh*.6} T${gx+1} ${Hh}" fill="none" stroke="var(--wood3)" stroke-width="1" opacity=".55"/>`}
+  o+=`<g filter="url(#sh)"><rect x="${px-pw/2}" y="0" width="${pw}" height="${Hh}" fill="url(#wood)"/>${g}<circle cx="${px}" cy="${Y(-2)}" r="${.12*u}" fill="#3a3f45"/><circle cx="${px}" cy="${Y(-4.5)}" r="${.12*u}" fill="#3a3f45"/></g>
+  <rect x="${px-44}" y="${Hh-30}" width="88" height="22" rx="11" fill="var(--panel)" opacity=".9"/><text x="${px}" y="${Hh-14}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">obstruction</text>`}
+ // steel anchor beam
+ const bw=(L+1.2)*u,bt=Y(0)-.95*u;
+ o+=`<g filter="url(#sh)"><rect x="${X(0)-bw}" y="${bt}" width="${bw*2}" height="${.16*u}" fill="url(#steel)"/><rect x="${X(0)-bw}" y="${bt+.16*u}" width="${bw*2}" height="${.3*u}" fill="#6b7685"/><rect x="${X(0)-bw}" y="${bt+.46*u}" width="${bw*2}" height="${.16*u}" fill="url(#steel)"/>
+ <path d="M${X(-.35)} ${bt+.62*u} L${X(0)} ${Y(0)} L${X(.35)} ${bt+.62*u}" fill="none" stroke="var(--strap)" stroke-width="${.14*u}" stroke-linejoin="round"/></g>`;
+ // deceleration band
+ o+=`<rect x="${X(-L)}" y="${Y(-L)}" width="${2*L*u}" height="${3.5*u}" style="fill:var(--decel)" opacity=".16"/><rect x="${X(-L)}" y="${Y(-L)}" width="${2*L*u}" height="${3.5*u}" fill="url(#hz)" opacity=".22"/><line x1="${X(-L)}" x2="${X(L)}" y1="${Y(-L)}" y2="${Y(-L)}" style="stroke:var(--decel)" stroke-width="2"/>
+ <text x="${X(-L)+8}" y="${Y(-L-3.5)-8}" font-size="12.5" font-weight="700" fill="var(--ink)">deceleration up to 3.5 ft</text>`;
+ // paths
+ const a0=-R.th,a1=R.th;let d='';for(let i=0;i<=48;i++){const a=a0+(a1-a0)*i/48;d+=(i?'L':'M')+X(L*Math.sin(a))+' '+Y(-L*Math.cos(a))}
+ o+=`<path d="${d}" fill="none" stroke="var(--arc)" stroke-width="3" stroke-dasharray="8 7" opacity=".9"/>`;
+ if(R.ff>.05)o+=`<line x1="${X(D)}" y1="${Y(-H)}" x2="${X(D)}" y2="${Y(-R.root)}" stroke="var(--ff)" stroke-width="3.5" stroke-dasharray="4 5"/><path d="M${X(D)-6} ${Y(-R.root)-9} L${X(D)} ${Y(-R.root)} L${X(D)+6} ${Y(-R.root)-9}" fill="none" stroke="var(--ff)" stroke-width="3"/><text x="${X(D)+(D>0?-1.1*u:1.1*u)}" y="${Y(-(H+R.root)/2)}" text-anchor="${D>0?'end':'start'}" font-size="12.5" font-weight="700" fill="var(--ff)">free fall</text>`;
+ // trail
+ trail.forEach(([tx,ty],i)=>{const a=(i+1)/trail.length;o+=`<circle cx="${X(tx)}" cy="${Y(ty)}" r="${.55*u*a}" fill="var(--arc)" opacity="${a*.35}"/><circle cx="${X(tx)}" cy="${Y(ty)-1.75*u}" r="${.42*u*a}" fill="var(--arc)" opacity="${a*.2}"/>`});
+ // start ghost
+ o+=`<circle cx="${X(D)}" cy="${Y(-H)}" r="${.3*u}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 3" opacity=".7"/>`;
+ // lanyard webbing + shock pack
+ const dx=p.x,dy=p.y,dist=Math.hypot(dx,dy),taut=dist>=L-.02;let lp;
+ if(taut)lp=`M${X(0)} ${Y(0)} L${X(dx)} ${Y(dy)}`;else{const mx=dx/2,my=dy/2-(L-dist)*.55;lp=`M${X(0)} ${Y(0)} Q${X(mx)} ${Y(my)} ${X(dx)} ${Y(dy)}`}
+ o+=`<path d="${lp}" fill="none" stroke="#111" stroke-width="${.2*u+2}" stroke-linecap="round" opacity=".45"/><path d="${lp}" fill="none" stroke="var(--lan)" stroke-width="${.2*u}" stroke-linecap="round"/><path d="${lp}" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2 5" opacity=".5"/>`;
+ const la=Math.atan2(Y(dy)-Y(0),X(dx)-X(0))*180/Math.PI,kx=X(dx*.82),ky=taut?Y(dy*.82):Y(dy*.82)+(L-dist)*.1*u;
+ o+=`<g transform="translate(${kx} ${ky}) rotate(${la})" filter="url(#sh)"><rect x="${-.45*u}" y="${-.2*u}" width="${.9*u}" height="${.4*u}" rx="${.12*u}" fill="var(--pack)"/><rect x="${-.3*u}" y="${-.2*u}" width="${.12*u}" height="${.4*u}" fill="#000" opacity=".25"/></g>`;
+ o+=`<circle cx="${X(0)}" cy="${Y(0)}" r="${.9*u}" fill="url(#glow)"/><circle cx="${X(0)}" cy="${Y(0)}" r="${.2*u}" fill="none" stroke="#c9d1db" stroke-width="${.09*u}"/><circle cx="${X(0)}" cy="${Y(0)}" r="5" fill="var(--accent)"/>
+ <rect x="${X(0)+12}" y="${Y(0)-30}" width="64" height="22" rx="11" fill="var(--panel)" opacity=".92"/><text x="${X(0)+44}" y="${Y(0)-14}" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ink)">anchor</text>`;
+ // worker
+ const ang=taut?Math.atan2(dx,-dy):0,deg=-ang*180/Math.PI*.6,bx=X(dx),bysw=Y(dy);
+ const fall=p.ph===0,lg=taut?Math.sin(simT*6)*.15:0;
+ const arm=(s)=>fall?`M${s*.45*u} ${-.85*u} Q${s*.9*u} ${-1.6*u} ${s*.75*u} ${-2.4*u}`:`M${s*.45*u} ${-.85*u} Q${s*.75*u} ${.0*u} ${s*.62*u} ${.85*u}`;
+ const hand=(s)=>fall?[s*.75*u,-2.4*u]:[s*.62*u,.85*u];
+ const leg=(s,b)=>`M${s*.2*u} ${1.0*u} Q${(s*.32+b)*u} ${2.2*u} ${(s*.25+b*.6)*u} ${3.3*u}`;
+ o+=`<g transform="translate(${bx} ${bysw}) rotate(${deg})" filter="url(#sh)">
+ <path d="${leg(-1,lg)}" fill="none" stroke="var(--pants)" stroke-width="${.36*u}" stroke-linecap="round"/><path d="${leg(1,-lg)}" fill="none" stroke="var(--pants)" stroke-width="${.36*u}" stroke-linecap="round"/>
+ <rect x="${(-.25-.22+lg*.6)*u}" y="${3.2*u}" width="${.5*u}" height="${.28*u}" rx="${.1*u}" fill="#2a1d12"/><rect x="${(.25-.25-lg*.6)*u}" y="${3.2*u}" width="${.5*u}" height="${.28*u}" rx="${.1*u}" fill="#2a1d12"/>
+ <path d="${arm(-1)}" fill="none" stroke="var(--shirt)" stroke-width="${.28*u}" stroke-linecap="round"/>
+ <rect x="${-.58*u}" y="${-1.2*u}" width="${1.16*u}" height="${2.35*u}" rx="${.38*u}" fill="url(#torso)"/>
+ <path d="M${-.4*u} ${-1.15*u} L${.3*u} ${1.0*u} M${.4*u} ${-1.15*u} L${-.3*u} ${1.0*u} M${-.55*u} ${-.35*u} L${.55*u} ${-.35*u} M${-.58*u} ${.95*u} Q0 ${1.25*u} ${.58*u} ${.95*u}" fill="none" stroke="var(--harness)" stroke-width="${.13*u}" stroke-linecap="round"/>
+ <rect x="${.45*u}" y="${.35*u}" width="${.32*u}" height="${.5*u}" rx="${.06*u}" fill="#5a3b1e"/>
+ <path d="${arm(1)}" fill="none" stroke="var(--shirt2)" stroke-width="${.28*u}" stroke-linecap="round"/>
+ <circle cx="${hand(-1)[0]}" cy="${hand(-1)[1]}" r="${.16*u}" fill="var(--glove)"/><circle cx="${hand(1)[0]}" cy="${hand(1)[1]}" r="${.16*u}" fill="var(--glove)"/>
+ <rect x="${-.14*u}" y="${-1.45*u}" width="${.28*u}" height="${.3*u}" fill="var(--skin)"/>
+ <circle cx="0" cy="${-1.78*u}" r="${.46*u}" fill="var(--skin)"/><circle cx="${.2*u}" cy="${-1.82*u}" r="${.05*u}" fill="#222"/>
+ <path d="M${-.52*u} ${-1.9*u} Q${-.5*u} ${-2.62*u} 0 ${-2.62*u} Q${.5*u} ${-2.62*u} ${.52*u} ${-1.9*u} Z" fill="var(--hat)"/><path d="M${-.52*u} ${-1.9*u} Q${-.5*u} ${-2.62*u} 0 ${-2.62*u} Q${.5*u} ${-2.62*u} ${.52*u} ${-1.9*u} Z" fill="url(#hatg)"/>
+ <rect x="${-.62*u}" y="${-1.96*u}" width="${1.36*u}" height="${.13*u}" rx="${.06*u}" fill="var(--hat)"/><path d="M0 ${-2.6*u} L0 ${-1.95*u}" stroke="#000" stroke-opacity=".15" stroke-width="${.08*u}"/>
+ <circle cx="0" cy="0" r="${.17*u}" fill="none" stroke="#d7dde4" stroke-width="${.08*u}"/><circle cx="0" cy="0" r="${.07*u}" fill="var(--accent)"/></g>`;
+ if(p.ph===3){const cxh=bx-.6*u;let st='';for(let i=0;i<16;i++){const a=i/16*Math.PI*2,r=(i%2?.45:1.1)*u;st+=(i?'L':'M')+(cxh+Math.cos(a)*r)+' '+(bysw+Math.sin(a)*r)}
+  o+=`<path d="${st}Z" fill="var(--bad)" opacity=".85"/><rect x="${bx-52}" y="${bysw-2.9*u-34}" width="104" height="28" rx="14" fill="var(--bad)"/><text x="${bx}" y="${bysw-2.9*u-14}" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">${T.hit}</text>`}
+ o+='</g>';
+ svg.innerHTML=o;
+}
+function step(ts){if(!anim)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;const p=pos(simT);
+ if(p.ph===3){if(!hitAt)hitAt=performance.now();draw();if(performance.now()-hitAt>500){anim=null;frozen=true;draw()}else requestAnimationFrame(step);return}
+ simT+=dt*($('slow').checked?.35:1);draw();if(p.ph===2){anim=null;frozen=true;return}requestAnimationFrame(step)}
+function stop(){anim=null;frozen=false;simT=0;hitAt=0;trail=[];draw()}
+
+$('go').onclick=()=>{simT=0;hitAt=0;trail=[];frozen=false;anim=true;last=performance.now();requestAnimationFrame(step)};
+$('reset').onclick=stop;
+const ro=new ResizeObserver(()=>{drawBg($('bg'));draw()});ro.observe(svg);
+sync();
+}
+</script>
+
+</body>
+</html>
