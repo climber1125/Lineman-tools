@@ -17,7 +17,7 @@
 --grid:light-dark(#edf1f6,#182a45);--struct:light-dark(#6b4a2b,#9c7146);--obs:light-dark(#8a6a48,#7a5c3d);--arc:light-dark(#2d6cdf,#6fa3ff);--ff:light-dark(#d9570b,#ff8a3d);
 --decel:light-dark(#f2c14e,#a07c1f);--lan:light-dark(#1d2b3f,#cfd8e4);--limb:light-dark(#2f3e52,#9fb0c6);--shirt:light-dark(#3d5a80,#5b7fae);--skin:#e0b48c;--hat:#f5f7fa;
 --sky1:light-dark(#9cc8ee,#071327);--sky2:light-dark(#e9f3fb,#1d3456);--cloud:light-dark(#ffffff,#2b4266);--scenery:light-dark(#5d7187,#4d6688);--stars:0;
---wood1:#a87b4f;--wood2:#6e4b2c;--wood3:#4c321c;--strap:#f2a516;--pack:#1d2b3f;--shirt2:light-dark(#2c4566,#466a99);--pants:#2b3a4f;--harness:#f2b416;--glove:#c9a36b;--frd:#d9302c;--ins:#9fc4d8;--rim:#ffffff;--rimo:0;--skull:0;--grass:#5f8a3a;
+--wood1:#a87b4f;--wood2:#6e4b2c;--wood3:#4c321c;--strap:#f2a516;--pack:#1d2b3f;--shirt2:light-dark(#2c4566,#466a99);--pants:#2b3a4f;--harness:#f2b416;--glove:#c9a36b;--frd:#d9302c;--ins:#9fc4d8;--rim:#ffffff;--rimo:0;--boom:#f2c230;--bucket:#f4f1e8;--skull:0;--grass:#5f8a3a;
 --bad:light-dark(#c0261d,#ff6b5e);--badBg:light-dark(#fdecea,#3a1717);--badInk:light-dark(#7d1610,#ffd2cd);--ok:light-dark(#1f7a45,#4fd18b);--okBg:light-dark(#e8f6ee,#0f2e1e);--okInk:light-dark(#145230,#c9f2da)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -46,6 +46,7 @@ header .back{flex-basis:100%;color:inherit;font-weight:700;text-decoration:none;
 .stage{background:var(--sky2);border:1px solid var(--line);border-radius:var(--rad);position:relative;min-height:420px;height:min(62vh,560px);overflow:hidden}
 .stage svg{position:absolute;inset:0;width:100%;height:100%}
 .fog{animation:fogd 16s ease-in-out infinite alternate}.fog.f2{animation-duration:23s;animation-direction:alternate-reverse}@keyframes fogd{from{transform:translateX(-50px)}to{transform:translateX(50px)}}
+.sqt{transform-box:fill-box;transform-origin:85% 100%;animation:twitch 1.3s ease-in-out infinite}@keyframes twitch{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-14deg)}80%{transform:rotate(8deg)}}
 .tw{animation:tw 3s ease-in-out infinite}@keyframes tw{50%{opacity:.15}}
 .ff{transform-box:fill-box;animation:ffl 6s ease-in-out infinite}@keyframes ffl{0%,100%{transform:translate(0,0);opacity:.25}50%{transform:translate(14px,-20px);opacity:1}}
 .ctl{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:16px;display:grid;gap:12px}
@@ -205,7 +206,11 @@ function drawBg(el){
  if(FOREST){o+=pines(Hh*.95,Hh*.3,'var(--pine2)',1,60,12);
   o+=`<ellipse class="fog" cx="${W*.65}" cy="${Hh*.88}" rx="${W*.55}" ry="${Hh*.06}" fill="#bfe8c4" opacity=".12" filter="url(#${id}bl)"/><ellipse class="fog f2" cx="${W*.2}" cy="${Hh*.78}" rx="${W*.4}" ry="${Hh*.05}" fill="#bfe8c4" opacity=".08" filter="url(#${id}bl)"/>`;
   o+=`<rect x="0" y="${Hh*.93}" width="${W}" height="${Hh*.07}" style="fill:var(--pine3)"/>`;
-  for(let i=0;i<7;i++){const mx=W*(.04+r(i+300)*.92),ms=8+r(i+310)*10,my=Hh*.95;o+=`<circle cx="${mx}" cy="${my-ms}" r="${ms*2.4}" fill="url(#${id}sg)"/><rect x="${mx-ms*.22}" y="${my-ms*1.1}" width="${ms*.44}" height="${ms*1.1}" rx="${ms*.15}" fill="#efe6d2"/><path d="M${mx-ms} ${my-ms} Q${mx} ${my-ms*2.3} ${mx+ms} ${my-ms} Z" style="fill:var(--hat)"/><circle cx="${mx-ms*.35}" cy="${my-ms*1.35}" r="${ms*.13}" fill="#fff"/><circle cx="${mx+ms*.3}" cy="${my-ms*1.5}" r="${ms*.1}" fill="#fff"/>`}
+  for(let i=0;i<5;i++){const mx=W*(.06+r(i+300)*.88),ms=11+r(i+310)*8,my=Hh*.955,fl=r(i+320)<.5?-1:1;
+   o+=`<g transform="translate(${mx} ${my}) scale(${fl} 1)"><g class="sqt" style="animation-delay:${(r(i+330)*1.5).toFixed(2)}s"><path d="M${-ms*.35} ${-ms*.55} C${-ms*1.7} ${-ms*.5} ${-ms*1.5} ${-ms*2.5} ${-ms*.45} ${-ms*2.1} C${-ms*.05} ${-ms*1.95} ${-ms*.2} ${-ms*1.55} ${-ms*.55} ${-ms*1.6}" fill="none" stroke="#7a4e2a" stroke-width="${ms*.55}" stroke-linecap="round"/><path d="M${-ms*.35} ${-ms*.55} C${-ms*1.7} ${-ms*.5} ${-ms*1.5} ${-ms*2.5} ${-ms*.45} ${-ms*2.1}" fill="none" stroke="#a87445" stroke-width="${ms*.18}" stroke-linecap="round" opacity=".7"/></g>
+   <ellipse cx="0" cy="${-ms*.6}" rx="${ms*.62}" ry="${ms*.5}" fill="#8a5a32"/><ellipse cx="${ms*.18}" cy="${-ms*.5}" rx="${ms*.3}" ry="${ms*.32}" fill="#d8b48a"/><circle cx="${ms*.55}" cy="${-ms*1.15}" r="${ms*.34}" fill="#8a5a32"/><path d="M${ms*.42} ${-ms*1.42} l${ms*.06} ${-ms*.3} l${ms*.14} ${ms*.24}Z" fill="#8a5a32"/>
+   <circle cx="${ms*.68}" cy="${-ms*1.22}" r="${ms*.22}" fill="#ff2a2a" opacity=".35"/><circle cx="${ms*.68}" cy="${-ms*1.22}" r="${ms*.09}" fill="#ff3b3b"/><circle cx="${ms*.86}" cy="${-ms*1.0}" r="${ms*.07}" fill="#fff"/><circle cx="${ms*.8}" cy="${-ms*.9}" r="${ms*.05}" fill="#fff"/><circle cx="${ms*.92}" cy="${-ms*.92}" r="${ms*.045}" fill="#fff"/>
+   <path d="M${-ms*.25} 0 l${ms*.1} ${-ms*.25} M${ms*.3} 0 l${-ms*.05} ${-ms*.25}" stroke="#5d3a1d" stroke-width="${ms*.14}" stroke-linecap="round"/></g>`}
   o+=pines(Hh*1.04,Hh*.5,'var(--pine3)',1,90,4,true);
   for(let i=0;i<16;i++)o+=`<g class="ff" style="animation-delay:${(r(i+400)*5).toFixed(2)}s;animation-duration:${(4+r(i+410)*4).toFixed(2)}s"><circle cx="${r(i+420)*W}" cy="${Hh*(.45+r(i+430)*.45)}" r="7" fill="url(#${id}sg)"/><circle cx="${r(i+420)*W}" cy="${Hh*(.45+r(i+430)*.45)}" r="1.8" style="fill:var(--accent)"/></g>`;
   o+=`<rect width="${W}" height="${Hh}" fill="url(#${id}v)"/>`}
@@ -215,7 +220,7 @@ function drawBg(el){
 </script>
 <script>
 {
-const T={"c1": "Pole inspection", "c1t": "Before climbing: can the pole take the load?", "c2": "Pole testing", "c2t": "Methods from 1910.269 Appendix D", "c3": "Climbing and elevated work", "c3t": "When fall protection is required", "c4": "Personal fall arrest limits", "c4t": "1910.140 performance criteria", "c5": "Work positioning", "c5t": "Pole straps, fall restriction and snaphooks", "c6": "Swing and clearance", "c6t": "Appendix C guidance (non-mandatory)", "p1": "Anchor overhead", "p2": "Anchor level, worker offset", "p3": "Anchor below D-ring", "p4": "Swing into pole", "r1": "Free fall", "r2": "Swing drop", "r3": "D-ring drop before decel", "r4": "Swing width", "hit": "STRIKE", "go": "Drop worker", "cut": "Cut out"};
+const T={"c1": "Pole inspection", "c1t": "Before climbing: can the pole take the load?", "c2": "Pole testing", "c2t": "Methods from 1910.269 Appendix D", "c3": "Climbing and elevated work", "c3t": "When fall protection is required", "c4": "Personal fall arrest limits", "c4t": "1910.140 performance criteria", "c5": "Work positioning", "c5t": "Pole straps, fall restriction and snaphooks", "c6": "Swing and clearance", "c6t": "Appendix C guidance (non-mandatory)", "p1": "Anchor overhead", "p2": "Anchor level, worker offset", "p3": "Anchor below D-ring", "p4": "Swing into pole", "ph0": "Thrown from bucket", "r1": "Free fall", "r2": "Swing drop", "r3": "D-ring drop before decel", "r4": "Swing width", "hit": "STRIKE", "go": "Drop worker", "cut": "Cut out"};
 const CARDS=[
  {h:T.c1,t:T.c1t,i:[
   ["Before anyone climbs, or installs or removes equipment, the employer must make sure the pole or tower can take the added or unbalanced load. If it can't, it must be braced or otherwise supported so it doesn't fail.","1910.269(q)(1)(i)"],
@@ -332,22 +337,25 @@ function draw(){
  if(S.ob){const px=X(S.X),pw=.9*u;let g='';for(let i=0;i<6;i++){const gx=px-pw*.35+rnd(i+200)*pw*.7;g+=`<path d="M${gx} 0 Q${gx+3} ${Hh*.3} ${gx-2} ${Hh*.6} T${gx+1} ${Hh}" fill="none" stroke="var(--wood3)" stroke-width="1" opacity=".55"/>`}
   o+=`<g filter="url(#sh)"><rect x="${px-pw/2}" y="0" width="${pw}" height="${Hh}" fill="url(#wood)"/>${g}<circle cx="${px}" cy="${Y(-2)}" r="${.12*u}" fill="#3a3f45"/><circle cx="${px}" cy="${Y(-4.5)}" r="${.12*u}" fill="#3a3f45"/></g>
   <rect x="${px-44}" y="${Hh-30}" width="88" height="22" rx="11" fill="var(--panel)" opacity=".9"/><text x="${px}" y="${Hh-14}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">obstruction</text>`}
- // steel anchor beam
- const bw=(L+1.2)*u,bt=Y(0)-.95*u;
- o+=`<g filter="url(#sh)"><rect x="${X(0)-bw}" y="${bt}" width="${bw*2}" height="${.16*u}" fill="url(#steel)"/><rect x="${X(0)-bw}" y="${bt+.16*u}" width="${bw*2}" height="${.3*u}" fill="#6b7685"/><rect x="${X(0)-bw}" y="${bt+.46*u}" width="${bw*2}" height="${.16*u}" fill="url(#steel)"/>
- <path d="M${X(-.35)} ${bt+.62*u} L${X(0)} ${Y(0)} L${X(.35)} ${bt+.62*u}" fill="none" stroke="var(--strap)" stroke-width="${.14*u}" stroke-linejoin="round"/></g>`;
+ // bucket truck: boom up from lower right to the boom tip (anchor); basket hangs off the tip
+ const ek=(anim||frozen)?Math.min(1,simT/.28):0,tipDeg=-38*ek;
+ const bxw=D,rimY=-H-1.35,botY=-H-4.2,bw2=1.25;
+ const bA=Math.atan2(-(Y(0)-Y(-2.6)),X(0)-X(-L-8))*180/Math.PI;o+=`<g filter="url(#sh)"><path d="M${X(-L-8)} ${Y(-2.6)} L${X(0)} ${Y(0)}" stroke="#2b2b2b" stroke-width="${.95*u}" stroke-linecap="round"/><path d="M${X(-L-8)} ${Y(-2.6)} L${X(0)} ${Y(0)}" stroke="var(--boom)" stroke-width="${.8*u}" stroke-linecap="round"/><path d="M${X(-3.2)} ${Y(-1.04)} L${X(0)} ${Y(0)}" stroke="#f4f1e8" stroke-width="${.8*u}" stroke-linecap="round"/><text x="${X(-2.9)}" y="${Y(-.8)}" font-size="11" font-weight="800" fill="#333" transform="rotate(${bA} ${X(-2.9)} ${Y(-.8)})">INSULATED</text></g>`;
+ const bucketBack=`<g transform="rotate(${tipDeg} ${X(0)} ${Y(0)})"><path d="M${X(0)} ${Y(0)} L${X(bxw+(bxw>=.6?-bw2+.2:0))} ${Y(rimY+.15)}" stroke="#8d99a8" stroke-width="${.22*u}" stroke-linecap="round"/><rect x="${X(bxw-bw2+.12)}" y="${Y(rimY)}" width="${(bw2*2-.24)*u}" height="${(rimY-botY)*u}" fill="#3a3f45"/></g>`;
+ const bucketFront=`<g transform="rotate(${tipDeg} ${X(0)} ${Y(0)})" filter="url(#sh)"><path d="M${X(bxw-bw2)} ${Y(rimY)} L${X(bxw+bw2)} ${Y(rimY)} L${X(bxw+bw2-.15)} ${Y(botY+.3)} Q${X(bxw+bw2-.2)} ${Y(botY)} ${X(bxw+bw2-.5)} ${Y(botY)} L${X(bxw-bw2+.5)} ${Y(botY)} Q${X(bxw-bw2+.2)} ${Y(botY)} ${X(bxw-bw2+.15)} ${Y(botY+.3)} Z" fill="var(--bucket)"/><rect x="${X(bxw-bw2-.08)}" y="${Y(rimY+.12)}" width="${(bw2*2+.16)*u}" height="${.24*u}" rx="${.1*u}" fill="#2b2b2b"/><path d="M${X(bxw-bw2+.35)} ${Y(rimY-.4)} V${Y(botY+.35)}" stroke="#fff" stroke-opacity=".35" stroke-width="${.12*u}" stroke-linecap="round"/><rect x="${X(bxw-.55)}" y="${Y(rimY-1.0)}" width="${1.1*u}" height="${.42*u}" rx="3" fill="var(--decel)"/><text x="${X(bxw)}" y="${Y(rimY-1.0)+.3*u}" text-anchor="middle" font-size="${Math.max(8,.24*u)}" font-weight="900" fill="#111">DANGER</text></g>`;
+ o+=bucketBack;
  // deceleration band
  o+=`<rect x="${X(-L)}" y="${Y(-L)}" width="${2*L*u}" height="${3.5*u}" style="fill:var(--decel)" opacity=".16"/><rect x="${X(-L)}" y="${Y(-L)}" width="${2*L*u}" height="${3.5*u}" fill="url(#hz)" opacity=".22"/><line x1="${X(-L)}" x2="${X(L)}" y1="${Y(-L)}" y2="${Y(-L)}" style="stroke:var(--decel)" stroke-width="2"/>
  <text x="${X(-L)+8}" y="${Y(-L-3.5)-8}" font-size="12.5" font-weight="700" fill="var(--ink)">deceleration up to 3.5 ft</text>`;
  // paths
  const a0=-R.th,a1=R.th;let d='';for(let i=0;i<=48;i++){const a=a0+(a1-a0)*i/48;d+=(i?'L':'M')+X(L*Math.sin(a))+' '+Y(-L*Math.cos(a))}
  o+=`<path d="${d}" fill="none" stroke="var(--arc)" stroke-width="3" stroke-dasharray="8 7" opacity=".9"/>`;
- if(R.ff>.05)o+=`<line x1="${X(D)}" y1="${Y(-H)}" x2="${X(D)}" y2="${Y(-R.root)}" stroke="var(--ff)" stroke-width="3.5" stroke-dasharray="4 5"/><path d="M${X(D)-6} ${Y(-R.root)-9} L${X(D)} ${Y(-R.root)} L${X(D)+6} ${Y(-R.root)-9}" fill="none" stroke="var(--ff)" stroke-width="3"/><text x="${X(D)+(D>0?-1.1*u:1.1*u)}" y="${Y(-(H+R.root)/2)}" text-anchor="${D>0?'end':'start'}" font-size="12.5" font-weight="700" fill="var(--ff)">free fall</text>`;
+ if(R.ff>.05)o+=`<line x1="${X(D)}" y1="${Y(-H)}" x2="${X(D)}" y2="${Y(-R.root)}" stroke="var(--ff)" stroke-width="3.5" stroke-dasharray="4 5"/><path d="M${X(D)-6} ${Y(-R.root)-9} L${X(D)} ${Y(-R.root)} L${X(D)+6} ${Y(-R.root)-9}" fill="none" stroke="var(--ff)" stroke-width="3"/><text x="${X(D)-1.5*u}" y="${Y(-(H+R.root)/2)-1.2*u}" text-anchor="end" font-size="12.5" font-weight="700" fill="var(--ff)">free fall</text>`;
  // trail
  trail.forEach(([tx,ty],i)=>{const a=(i+1)/trail.length;o+=`<circle cx="${X(tx)}" cy="${Y(ty)}" r="${.55*u*a}" fill="var(--arc)" opacity="${a*.35}"/><circle cx="${X(tx)}" cy="${Y(ty)-1.75*u}" r="${.42*u*a}" fill="var(--arc)" opacity="${a*.2}"/>`});
  // start ghost
  o+=`<circle cx="${X(D)}" cy="${Y(-H)}" r="${.3*u}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 3" opacity=".7"/>`;
- if(!anim&&!frozen&&(D>0||R.ff>0)){const ex=R.hit?L*Math.sin(R.hit.th):0,ey=R.hit?-L*Math.cos(R.hit.th):-L;o+=`<circle cx="${X(ex)}" cy="${Y(ey)}" r="${.55*u}" fill="none" stroke="${R.hit?'var(--bad)':'var(--accent)'}" stroke-width="2.5" stroke-dasharray="4 4"/><text x="${X(ex)}" y="${Y(ey)+.55*u+16}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${R.hit?'var(--bad)':'var(--ink)'}">${R.hit?'strike here':'lowest point'}</text>`}
+ let ghostS='';if(!anim&&!frozen&&(D>0||R.ff>0)){const ex=R.hit?L*Math.sin(R.hit.th):0,ey=R.hit?-L*Math.cos(R.hit.th):-L;ghostS+=`<circle cx="${X(ex)}" cy="${Y(ey)}" r="${.55*u}" fill="none" stroke="${R.hit?'var(--bad)':'var(--accent)'}" stroke-width="2.5" stroke-dasharray="4 4"/><rect x="${X(ex)-50}" y="${Y(ey)+.55*u+1}" width="100" height="21" rx="10.5" fill="var(--panel)" opacity=".92"/><text x="${X(ex)}" y="${Y(ey)+.55*u+16}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${R.hit?'var(--bad)':'var(--ink)'}">${R.hit?'strike here':'lowest point'}</text>`}
  // lanyard webbing + shock pack
  const dx=p.x,dy=p.y,dist=Math.hypot(dx,dy),taut=dist>=L-.02;let lp;
  if(taut)lp=`M${X(0)} ${Y(0)} L${X(dx)} ${Y(dy)}`;else{const mx=dx/2,my=dy/2-(L-dist)*.55;lp=`M${X(0)} ${Y(0)} Q${X(mx)} ${Y(my)} ${X(dx)} ${Y(dy)}`}
@@ -362,7 +370,7 @@ function draw(){
  const arm=(s)=>fall?`M${s*.45*u} ${-.85*u} Q${s*.9*u} ${-1.6*u} ${s*.75*u} ${-2.4*u}`:`M${s*.45*u} ${-.85*u} Q${s*.75*u} ${.0*u} ${s*.62*u} ${.85*u}`;
  const hand=(s)=>fall?[s*.75*u,-2.4*u]:[s*.62*u,.85*u];
  const leg=(s,b)=>`M${s*.2*u} ${1.0*u} Q${(s*.32+b)*u} ${2.2*u} ${(s*.25+b*.6)*u} ${3.3*u}`;
- o+=`<g transform="translate(${bx} ${bysw}) rotate(${deg})" filter="url(#sh)">
+ o+=`<g transform="translate(${bx} ${bysw}) rotate(${deg})" filter="url(#sh)"><g transform="translate(0 ${.75*u})">
  <path d="${leg(-1,lg)}" fill="none" stroke="var(--pants)" stroke-width="${.36*u}" stroke-linecap="round"/><path d="${leg(1,-lg)}" fill="none" stroke="var(--pants)" stroke-width="${.36*u}" stroke-linecap="round"/>
  <rect x="${(-.25-.22+lg*.6)*u}" y="${3.2*u}" width="${.5*u}" height="${.28*u}" rx="${.1*u}" fill="#2a1d12"/><rect x="${(.25-.25-lg*.6)*u}" y="${3.2*u}" width="${.5*u}" height="${.28*u}" rx="${.1*u}" fill="#2a1d12"/>
  <path d="${arm(-1)}" fill="none" stroke="var(--shirt)" stroke-width="${.28*u}" stroke-linecap="round"/>
@@ -375,7 +383,8 @@ function draw(){
  <circle cx="0" cy="${-1.78*u}" r="${.46*u}" fill="var(--skin)"/>${SKULL?`<rect x="${-.27*u}" y="${-1.52*u}" width="${.54*u}" height="${.3*u}" rx="${.09*u}" fill="var(--skin)"/><circle cx="${-.17*u}" cy="${-1.83*u}" r="${.13*u}" fill="#0c110c"/><circle cx="${.17*u}" cy="${-1.83*u}" r="${.13*u}" fill="#0c110c"/><circle cx="${-.17*u}" cy="${-1.83*u}" r="${.05*u}" fill="var(--accent)"/><circle cx="${.17*u}" cy="${-1.83*u}" r="${.05*u}" fill="var(--accent)"/><path d="M0 ${-1.72*u} l${-.06*u} ${.13*u} h${.12*u} z" fill="#0c110c"/><path d="M${-.2*u} ${-1.37*u} H${.2*u} M${-.1*u} ${-1.47*u} V${-1.26*u} M0 ${-1.47*u} V${-1.26*u} M${.1*u} ${-1.47*u} V${-1.26*u}" stroke="#0c110c" stroke-width="${.035*u}"/>`:`<circle cx="${.2*u}" cy="${-1.82*u}" r="${.05*u}" fill="#222"/>`}
  <path d="M${-.52*u} ${-1.9*u} Q${-.5*u} ${-2.62*u} 0 ${-2.62*u} Q${.5*u} ${-2.62*u} ${.52*u} ${-1.9*u} Z" fill="var(--hat)"/><path d="M${-.52*u} ${-1.9*u} Q${-.5*u} ${-2.62*u} 0 ${-2.62*u} Q${.5*u} ${-2.62*u} ${.52*u} ${-1.9*u} Z" fill="url(#hatg)"/>
  <rect x="${-.62*u}" y="${-1.96*u}" width="${1.36*u}" height="${.13*u}" rx="${.06*u}" fill="var(--hat)"/><path d="M0 ${-2.6*u} L0 ${-1.95*u}" stroke="#000" stroke-opacity=".15" stroke-width="${.08*u}"/>
- <circle cx="0" cy="0" r="${.17*u}" fill="none" stroke="#d7dde4" stroke-width="${.08*u}"/><circle cx="0" cy="0" r="${.07*u}" fill="var(--accent)"/></g>`;
+ </g></g>`;
+ o+=bucketFront+ghostS;
  if(p.ph===3){const cxh=bx-.6*u;let st='';for(let i=0;i<16;i++){const a=i/16*Math.PI*2,r=(i%2?.45:1.1)*u;st+=(i?'L':'M')+(cxh+Math.cos(a)*r)+' '+(bysw+Math.sin(a)*r)}
   o+=`<path d="${st}Z" fill="var(--bad)" opacity=".85"/><rect x="${bx-52}" y="${bysw-2.9*u-34}" width="104" height="28" rx="14" fill="var(--bad)"/><text x="${bx}" y="${bysw-2.9*u-14}" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">${T.hit}</text>`}
  sparks.forEach(q=>{o+=`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="${2+q.l*2.5}" fill="${q.vx>0?'var(--accent)':'#ffd166'}" opacity="${Math.max(0,q.l)}"/>`});
@@ -388,7 +397,7 @@ function spawnSparks(x,y){for(let i=0;i<26;i++){const a=Math.random()*Math.PI*2,
 function tickParts(arr,dt,g){for(const q of arr){q.vy-=g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt*1.6}for(let i=arr.length-1;i>=0;i--)if(arr[i].l<=0)arr.splice(i,1)}
 function phase(names,idx,bad){const h=names.map((n,i)=>`<span class="ph ${i<idx?'on':i===idx?(i===names.length-1?(bad?'bad':'good'):'now'):''}">${n}</span>`).join('');if(h!==lastPh){$('phz').innerHTML=h;lastPh=h}}
 function swingPhase(){if(S.sys!=='pfas')return;const p=(anim||frozen)?pos(simT):{ph:-1};const end=R.hit?'Strike':'Comes to rest';
- const idx=p.ph===0?0:p.ph===1?2:(p.ph===3||p.ph===2)?3:-1;phase(['Free fall','Lanyard catches','Swinging',end],idx,R.hit||R.ff>6)}
+ const idx=p.ph===0?0:p.ph===1?2:(p.ph===3||p.ph===2)?3:-1;phase([T.ph0,'Lanyard catches','Swinging',end],idx,R.hit||R.ff>6)}
 function step(ts){if(!anim)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;const p=pos(simT);
  if(p.ph===3){if(!hitAt){hitAt=performance.now();spawnSparks(p.x-.6,p.y)}tickParts(sparks,dt,20);draw();swingPhase();if(performance.now()-hitAt>500){anim=null;frozen=true;draw();done()}else requestAnimationFrame(step);return}
  simT+=dt*($('slow').checked?.35:1);draw();swingPhase();if(p.ph===2){anim=null;frozen=true;done();return}requestAnimationFrame(step)}
