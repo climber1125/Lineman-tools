@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Grounding simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool with a game feel: a 3D grounding trainer for lineman classes, run on a projector or a phone
+   IDEA a utility training simulator: real pole line in 3D, hang the grounds, throw a fault, see where the current goes
+   PICTURE a lit 3D pole with crossarm, insulators, spans running off to neighbor poles, a lineman in the EPZ, copper ground sets
+   COLOUR daylight sky, wood pole, galvanized hardware, copper grounds, teal accent, green-to-dark-red outcomes
+   TYPE Figtree 800 + Inter
+   LAYOUT top bar (prompt + buttons), 3D stage filling the screen with floating labels, tool tray along the bottom; cards as overlays */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f7,#0f1416);--ink:light-dark(#14181c,#eef1f2);--mute:light-dark(#5b6470,#9aa5ad);--rule:light-dark(#d3d9de,#2c363b);--card:light-dark(#ffffff,#172024);--accent:light-dark(#0b5d63,#4fb7bd);--onaccent:light-dark(#ffffff,#0f1416);--sky2:#dbe9f4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:600 15px Inter,system-ui,sans-serif;cursor:pointer;color:inherit}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.top{display:flex;gap:10px;align-items:center;padding:max(6px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px));background:var(--bg);border-bottom:1px solid var(--rule)}
+.prompt{flex:1;min-width:0}
+.prompt small{display:block;font-size:12px;font-weight:700;color:var(--accent)}
+.prompt b{display:block;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtns{flex:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ib{background:var(--card);border:1.5px solid var(--rule);border-radius:10px;padding:6px 11px;min-height:38px;font-size:14px}
+.ib[aria-pressed=true]{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.stage{position:relative;min-height:0;overflow:hidden;background:var(--sky2)}
+#gl{position:absolute;inset:0;touch-action:none}
+#gl canvas{display:block;width:100%!important;height:100%!important}
+.lbls{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--ink);border:1px solid var(--rule);border-radius:7px;padding:1px 7px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.15);transition:opacity .2s}
+.lbl.l{transform:translate(calc(-100% - 26px),-50%)}.lbl.r{transform:translate(26px,-50%)}.lbl.u{transform:translate(-50%,calc(-100% - 24px))}.lbl.d{transform:translate(-50%,24px)}
+.lbl.hot{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.lbl.v{transform:translate(calc(-100% - 30px),-50%);background:#14181c;color:#ffd166;border-color:#14181c}
+.views{position:absolute;left:max(10px,env(safe-area-inset-left,0px));bottom:10px;display:flex;gap:6px}
+.views button[aria-pressed=true]{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.views button{background:var(--card);border:1.5px solid var(--rule);border-radius:10px;padding:5px 10px;font-size:13px;min-height:34px;opacity:.92}
+.split{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:10px;background:var(--card);border:1.5px solid var(--rule);border-radius:12px;padding:8px 12px;font-size:13px;display:grid;gap:2px;min-width:180px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.split b{font-size:15px}
+.load{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:var(--mute)}
+.flash{position:fixed;inset:0;background:#fff8d0;opacity:0;pointer-events:none;z-index:60}
+.flash.on{animation:fl .5s}
+@keyframes fl{8%{opacity:.8}100%{opacity:0}}
+#bolt{display:none}
+.toast{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);background:#b00f1c;color:#fff;font-weight:700;padding:10px 16px;border-radius:12px;max-width:90%;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:5}
+.tray{display:flex;gap:8px;align-items:stretch;padding:8px max(10px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));background:var(--bg);border-top:1px solid var(--rule);overflow-x:auto}
+.tool{flex:none;display:grid;justify-items:center;gap:1px;min-width:72px;padding:6px 8px;border-radius:12px;border:1.5px solid var(--rule);background:var(--card)}
+.tool svg{width:38px;height:24px}
+.tool span{font-size:13px;font-weight:700}
+.tool em{font-style:normal;font-size:11.5px;color:var(--mute);font-weight:600}
+.tool.hold{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.tool.used{opacity:.55}
+.tool.bad em{color:#c1121f}
+.go{flex:none;margin-left:auto;min-width:118px;border:0;border-radius:12px;background:#b00f1c;color:#fff;font-size:17px;padding:0 16px}
+.ovl{position:fixed;inset:0;background:rgba(10,14,16,.55);display:grid;place-items:center;padding:16px;z-index:30}
+.card{background:var(--card);color:var(--ink);border-radius:18px;padding:20px 22px;width:min(680px,100%);max-height:100%;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.card h2{font:800 clamp(26px,4vw,36px)/1.05 Figtree,Inter,sans-serif;margin:0 0 4px}
+.card h3{margin:14px 0 8px;font-size:15px}
+.card p{margin:4px 0 0;color:var(--mute)}
+.scen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.scen button{text-align:left;border:1.5px solid var(--rule);border-radius:14px;background:var(--bg);padding:11px 13px;display:grid;gap:3px}
+.scen button b{font-size:16px}
+.scen button span{font-weight:500;font-size:13.5px;color:var(--mute)}
+.scen button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--rule);border-radius:10px;background:var(--bg);padding:8px 13px;min-height:42px;font-weight:600;text-align:left}
+.seg button small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.seg button[aria-pressed=true] small{color:inherit;opacity:.85}
+.big{border:0;border-radius:12px;background:var(--accent);color:var(--onaccent);padding:12px 20px;min-height:48px;font-size:17px}
+.big.alt{background:transparent;color:var(--ink);border:1.5px solid var(--rule)}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;border-radius:14px;padding:14px 16px;color:#fff;margin-bottom:12px}
+.res svg{width:52px;height:52px}
+.res .n{font:800 clamp(32px,5vw,46px)/1 Figtree,Inter,sans-serif;white-space:nowrap}
+.res .v{font-size:19px;font-weight:800;margin-top:2px}
+.res .d{font-size:13px;opacity:.95;margin-top:2px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.list li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start;font-size:15px}
+.list b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font-size:13px;background:#8e98a1}
+.list .ok b{background:#3f7a52}.list .no b{background:#b00f1c}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:left;white-space:nowrap}
+th{color:var(--mute);font-size:12.5px}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);background:var(--card);border-left:1px solid var(--rule);box-shadow:-12px 0 30px rgba(0,0,0,.25);z-index:40;overflow-y:auto;padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px 18px}
+.drawer h3{font-size:16px;margin:16px 0 8px;padding-top:12px;border-top:1px solid var(--rule)}
+.ctl{display:grid;gap:10px}
+.ctl label{display:grid;gap:2px;font-weight:600}
+.lr{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+output{color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.about{font-size:12.5px;color:var(--mute);margin-top:16px}
+#s2{position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:none}
+.stage.m2 #s2{right:min(320px,42%);width:auto;height:auto}
+.st{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:10px;bottom:10px;width:min(300px,40%);display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.st .rd{border-radius:14px;padding:10px 14px;color:#fff}
+.st .rd .n{font:800 32px/1 Figtree,Inter,sans-serif}
+.st .rd .v{font-weight:800}
+.st .rd .d{font-size:12.5px}
+.st .box{background:var(--card);border:1.5px solid var(--rule);border-radius:14px;padding:10px 12px;display:grid;gap:8px}
+#s2 text{font:700 17px Inter,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sky2);stroke-width:5px}
+#s2 .sm{font-size:15px;font-weight:600}
+@media(max-aspect-ratio:1/1){.stage.m2 #s2{right:0;bottom:44%}.st{left:10px;right:10px;width:auto;top:auto;bottom:10px;max-height:42%}}
+@media(max-height:460px){.top{padding-block:4px}.prompt small{display:none}.prompt b{font-size:14px}.ib{min-height:32px;padding:4px 9px;font-size:13px}.tray{padding-block:5px}.tool{min-width:58px;padding:3px 6px}.tool svg{display:none}.go{min-width:96px;font-size:15px}.card{padding:14px 16px}.res{padding:10px 12px;gap:10px}.res svg{width:38px;height:38px}.res .n{font-size:30px}.big{min-height:40px;padding:8px 14px;font-size:15px}.list{grid-template-columns:repeat(2,minmax(0,1fr))}.list li{font-size:13.5px}.split{padding:5px 9px;min-width:150px}.views button{min-height:30px;padding:3px 8px}}
+@media(max-width:560px){.scen{grid-template-columns:minmax(0,1fr)}.top{flex-wrap:wrap}.prompt{flex-basis:100%}.split{min-width:0;font-size:12px}}
+
+@media(prefers-reduced-motion:reduce){.flash.on{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="prompt" id="prompt"><small id="pk">Next</small><b id="pt">Loading the pole…</b></div>
+    <div class="tbtns">
+      <button class="ib" id="m1" aria-pressed="true">Grounds</button><button class="ib" id="m2" aria-pressed="false">Step and touch</button>
+      <button class="ib" id="b_scn">Scenario</button><button class="ib" id="b_log">Results</button><button class="ib" id="b_set">Settings</button>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <div id="gl"></div>
+    <div class="load" id="load">Building the pole line…</div>
+    <div class="lbls" id="lbls"></div>
+    <div class="views" id="views"><button data-v="work">Work view</button><button data-v="ground">Ground</button><button data-v="up">Look up</button><button data-v="wide">Wide</button><button id="b_lbl" aria-pressed="false">Labels</button></div>
+    <div class="split" id="split" hidden></div>
+    <svg id="s2" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMid meet" hidden aria-label="Voltage on the ground around an energized truck"></svg>
+    <div class="st" id="stp" hidden>
+      <div class="rd" id="r2"><div style="font-size:12px">Current through the body</div><div class="n" id="r2n">0</div><div class="v" id="r2v"></div><div class="d" id="r2d"></div></div>
+      <div class="box">
+        <div class="lr"><span>Step <b id="s2s"></b></span><span>Touch <b id="s2t"></b></span></div>
+        <label class="ctl"><span class="lr">Stride <output id="o_s"></output></span><input type="range" id="i_s" min="0" max="3" step="0.25" value="2.5"></label>
+        <div class="seg"><button id="t_on" aria-pressed="false">Hand on truck</button><button id="m_on" aria-pressed="false">Ground mat</button></div>
+      </div>
+    </div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <div class="tray" id="tray"></div>
+</div>
+<div class="flash" id="flash"><svg id="bolt" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline id="bolt1" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><polyline id="bolt2" fill="none" stroke="#cfe9ff" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div>
+
+<div class="ovl" id="scn">
+  <div class="card">
+    <h2>Grounding simulator</h2>
+    <p>Rotate the pole with a finger or the mouse. Tap a ground set, then tap where each end goes. Hang them however you would on the job, then energize.</p>
+    <div class="scen" id="scl"></div>
+    <div class="seg" id="gm" style="margin-bottom:12px">
+      <button data-v="learn" aria-pressed="true">Learning<small>Prompts and warnings</small></button>
+      <button data-v="practice" aria-pressed="false">Practice<small>No prompts, errors counted</small></button>
+      <button data-v="test" aria-pressed="false">Testing<small>One shot, results logged</small></button>
+    </div>
+    <div class="row" style="justify-content:flex-end"><button class="big" id="b_start">Start</button></div>
+  </div>
+</div>
+
+<div class="ovl" id="rsl" hidden>
+  <div class="card">
+    <div class="res" id="res"><svg viewBox="0 0 56 56" id="ricon"></svg><div><div class="n" id="rn"></div><div class="v" id="rv"></div><div class="d" id="rd"></div></div></div>
+    <div class="row" style="margin-bottom:10px"><button class="big" id="b_again">Try again</button><button class="big alt" id="b_new">New scenario</button><button class="big alt" id="b_look">Look at the pole</button></div>
+    <h3 style="margin-top:4px">What happened</h3>
+    <ul class="list" id="rlist"></ul>
+  </div>
+</div>
+
+<div class="ovl" id="logv" hidden>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="font-size:26px">Results</h2><button class="big alt" id="b_logx" style="min-height:40px;padding:6px 14px">Close</button></div>
+    <p>Every round run on this device, newest first. Testing rounds are marked.</p>
+    <div class="tbl" style="margin-top:10px"><table><thead><tr><th>Time</th><th>Scenario</th><th>Mode</th><th>Lineman</th><th>Outcome</th><th>Errors</th></tr></thead><tbody id="logb"></tbody></table></div>
+    <div class="row" style="margin-top:12px"><button class="big alt" id="b_logclr" style="min-height:40px;padding:6px 14px">Clear results</button></div>
+  </div>
+</div>
+
+<div class="ovl" id="scrim" hidden style="background:rgba(0,0,0,.35);z-index:39"></div>
+<aside class="drawer" id="drawer" hidden aria-label="Settings">
+  <div class="row" style="justify-content:space-between"><h2 style="font:800 22px Figtree,Inter,sans-serif;margin:0">Settings</h2><button class="big alt" id="b_close" style="min-height:40px;padding:6px 14px">Done</button></div>
+  <h3>Lineman</h3>
+  <div class="ctl">
+    <div class="seg" id="sex"><button data-v="m" aria-pressed="true">Man</button><button data-v="f" aria-pressed="false">Woman</button></div>
+    <label><span class="lr">Weight <output id="o_wt"></output></span><input type="range" id="wt" min="100" max="300" step="5" value="180"></label>
+    <div class="seg" id="skin"><button data-v="0" aria-pressed="true">Dry skin</button><button data-v="1" aria-pressed="false">Sweaty</button><button data-v="2" aria-pressed="false">Wet</button></div>
+  </div>
+  <h3>Circuit</h3>
+  <div class="ctl">
+    <div class="seg" id="vsys"><button data-v="7200" aria-pressed="true">7.2 kV</button><button data-v="14400" aria-pressed="false">14.4 kV</button><button data-v="19900" aria-pressed="false">19.9 kV</button></div>
+    <label><span class="lr">Distance from the substation <output id="o_mi"></output></span><input type="range" id="mi" min="0.2" max="12" step="0.2" value="1"></label>
+    <label><span class="lr">Clearing time <output id="o_cyc"></output></span><input type="range" id="cyc" min="3" max="60" step="1" value="10"></label>
+  </div>
+  <h3>Ground sets</h3>
+  <div class="ctl">
+    <div class="seg" id="size"><button data-v="0" aria-pressed="false">#2</button><button data-v="1" aria-pressed="false">1/0</button><button data-v="2" aria-pressed="true">2/0</button><button data-v="3" aria-pressed="false">4/0</button></div>
+    <div><div style="font-weight:600;margin-bottom:6px">Length of each set</div><div id="lens" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px"></div><div style="font-size:12.5px;color:var(--mute);margin-top:4px">Extra slack whips under fault current and adds impedance. A set too short won't reach.</div></div>
+    <div class="seg" id="clamp"><button data-v="0" aria-pressed="true">Clamps clean</button><button data-v="1" aria-pressed="false">Corroded</button><button data-v="2" aria-pressed="false">Loose</button></div>
+  </div>
+  <h3>Induction</h3>
+  <div class="ctl">
+    <label><span class="lr">Induced voltage, line open <output id="o_vi"></output></span><input type="range" id="vi" min="100" max="5000" step="100" value="1500"></label>
+    <label><span class="lr">Induced current, line grounded <output id="o_ii"></output></span><input type="range" id="ii" min="5" max="300" step="5" value="60"></label>
+  </div>
+  <h3>Step and touch</h3>
+  <div class="ctl">
+    <label><span class="lr">Voltage at the truck <output id="o_g"></output></span><input type="range" id="i_g" min="1000" max="19900" step="100" value="7200"></label>
+    <div class="seg" id="p2"></div>
+  </div>
+  <p class="about">Teaching model, not an engineering study. Fault current is estimated from system voltage and distance from the substation. Spans are treated as 200 ft. When the lineman is not bonded by a cluster bar, the grounded system is modeled rising 0.05 Ω × fault current above the pole he is standing on (a simplified version of the IEEE 1048 touch-voltage case). Body resistance 1,000 Ω dry, 750 Ω sweaty, 500 Ω wet. Let-go limits 9 mA for men, 6 mA for women; fibrillation limit 0.116/√t A at 50 kg rising to 0.157/√t A at 70 kg (Dalziel, as used in IEEE 80). Set ratings approximate ASTM F855 at 15 cycles. Follow the employer's procedures and 29 CFR 1926.962.</p>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const TH={"sky": ["#5f9bd0", "#c4dcef", "#e6eef2"], "fog": "#dfeaf1", "hemi": ["#dbeeff", "#6b7d4a", 0.75], "sun": ["#fff4e0", 1.15], "night": false, "wood": ["#7a5634", "#5a3d22", "#3b2715"], "insul": "#c9ccc4", "glass": false, "grass": ["#4f6e33", "#45632c", "#5d7d3c"], "soil": "#8a6d4c", "shirt": "#2f4f7f", "pants": "#3b4a5c", "skin": "#d9a877", "harness": "#e0a800", "hat": "#f4f4f0", "skull": false, "accent": "#0b8a92", "shake": false};
+const $=id=>document.getElementById(id);
+const S={sex:'m',wt:180,skin:0,cyc:10,vsys:7200,mi:1,size:2,lens:[8,12,12,15,30],clamp:0,vi:1500,ii:60};const LENS=[4,6,8,10,12,15,20,25,30,40];
+const SIZES=[['#2',0.159,14.5],['1/0',0.0983,21],['2/0',0.0779,27],['4/0',0.049,43]];
+const CLZ=[0.0002,0.003,0.02],CLF=[1,0.8,0.5],RBS=[1000,750,500];
+const SCN=[
+ {k:'fault',t:'Backfeed fault',d:'A customer generator backfeeds the line while you work. Routine install.',ind:false,hot:false,bad:-1},
+ {k:'ind',t:'Induction',d:'A parallel line is energized. The dead line carries induced voltage the whole time.',ind:true,hot:false,bad:-1},
+ {k:'bad',t:'Bad gear day',d:'One set on the truck took a fault last week. Inspect before you hang it.',ind:false,hot:false,bad:2},
+ {k:'hot',t:'Switching error',d:'The clearance was given, but something is wrong. Do what you are supposed to do.',ind:false,hot:true,bad:-1}];
+let sc=SCN[0],mode='learn',NSETS=5;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtA=mA=>mA>=1000?(mA/1000).toFixed(mA>=10000?0:1)+' A':mA>=10?Math.round(mA)+' mA':mA.toFixed(1)+' mA';
+const fmtV=v=>v>=100?Math.round(v).toLocaleString()+' V':v.toFixed(v<1?2:1)+' V';
+const tClear=()=>S.cyc/60;
+const faultI=()=>Math.round(S.vsys/(S.vsys/20000+0.25*S.mi)/100)*100;
+function body(){const kg=S.wt*0.4536;const k=Math.min(.25,Math.max(.09,0.116+(kg-50)*0.00205));return{Rb:RBS[S.skin],k,lg:S.sex==='m'?9:6}}
+function verdict(mA,t){const{k,lg}=body();const If=k/Math.sqrt(Math.min(3,Math.max(.03,t)))*1000;
+  if(mA<1)return['Made it home','Not felt','#3f7a52',If,0];
+  if(t<1){if(mA<If*.5)return['Made it home','Felt a shock','#4f8a3a',If,1];if(mA<If)return['Hurt, but alive','Close to the limit','#d06a00',If,2];return['Would not make it','Over the fibrillation limit','#9b0d1a',If,3]}
+  if(mA<lg)return['Made it home','Felt a shock, could let go','#4f8a3a',If,1];
+  if(mA<If)return['Hurt, but alive',"Couldn't let go",'#d06a00',If,2];
+  return['Would not make it','Over the fibrillation limit','#9b0d1a',If,3]}
+
+/* ---------- attachment points, in feet (y up, line runs along z) ---------- */
+const V3=(x,y,z)=>({x,y,z});
+const T=[{id:'A',p:V3(-3.5,33.95,0),l:'Phase A'},{id:'B',p:V3(0,36.45,0),l:'Phase B'},{id:'C',p:V3(3.5,33.95,0),l:'Phase C'},{id:'N',p:V3(1.55,29.5,0),l:'Neutral'},{id:'R',p:V3(1.3,0.7,1.1),l:'Ground rod'},
+ {id:'CB',p:V3(-0.78,26.5,0.62),l:'Cluster bar'},{id:'CB',p:V3(-0.48,26.5,0.62),l:''},{id:'CB',p:V3(0.48,26.5,0.62),l:''},{id:'CB',p:V3(0.78,26.5,0.62),l:''}];
+[['b',-75,'Back pole'],['f',75,'Ahead pole']].forEach(([k,z,lab])=>{T.push({id:'A'+k,p:V3(-3.5,33.95,z),l:''},{id:'B'+k,p:V3(0,36.45,z),l:lab},{id:'C'+k,p:V3(3.5,33.95,z),l:''},{id:'N'+k,p:V3(1.55,29.5,z),l:''})});
+const isPh=id=>/^[ABC][bf]?$/.test(id),isLocal=id=>id.length===1;
+const ZS=0.054,ZN=0.06,ZRISE=0.05;
+const SPANS=[['A','Ab',ZS],['A','Af',ZS],['B','Bb',ZS],['B','Bf',ZS],['C','Cb',ZS],['C','Cf',ZS],['N','Nb',ZN],['N','Nf',ZN]];
+const HAND=V3(-3.32,33.55,0.1),SHO=V3(-1.62,31.05,0.32),ELB=V3(-2.62,32.15,0.32),HIP=V3(-1.45,28.6,0.2),KNEE=V3(-1.25,27.6,0.55),FOOT=V3(-0.62,26.95,0.45);
+
+/* ---------- grounds state and physics ---------- */
+let sets,log,hold,ended,lastRes=null;
+const setCond=s=>s===sc.bad?3:S.clamp;
+const node=t=>t==null?null:T[t].id==='R'?'N':T[t].id;
+const edges=(skip,bad)=>sets.map((st,i)=>({a:node(st[0].t),b:node(st[1].t),i})).filter(x=>x.a&&x.b&&x.a!==x.b&&x.i!==skip&&!(bad&&bad.has(x.i)));
+function setZ(i){const sz=SIZES[S.size];const per=Math.hypot(sz[1]/1000,0.00006);const c=setCond(i);return S.lens[i]*per*(c===3?2.5:1)+(c===3?0.003:CLZ[c])}
+function rating(i){const c=setCond(i);return SIZES[S.size][2]*1000*(c===3?0.35:CLF[c])*Math.sqrt(0.25/tClear())}
+function path(u,v,skip,bad,noSpan){const E=edges(skip,bad).map(e=>({a:e.a,b:e.b,i:e.i,z:setZ(e.i)}));if(!noSpan)SPANS.forEach(([a,b,z])=>E.push({a,b,i:-1,z}));
+  const dist={[u]:0},prev={},done=new Set();
+  while(true){let n=null,best=Infinity;for(const k in dist)if(!done.has(k)&&dist[k]<best){best=dist[k];n=k}
+    if(n==null)return null;if(n===v){const p=[];let c=v;while(prev[c]){p.push({i:prev[c].i,z:prev[c].z});c=prev[c].n}return p}
+    done.add(n);E.forEach(e=>{const m=e.a===n?e.b:e.b===n?e.a:null;if(m&&!done.has(m)&&(dist[m]==null||best+e.z<dist[m])){dist[m]=best+e.z;prev[m]={n,i:e.i,z:e.z}}})}}
+const grounded=(n,skip)=>n==='N'||!!path(n,'N',skip);
+const Vlive=()=>sc.hot?S.vsys:sc.ind?S.vi:0;
+const CAP=i=>T[i].id==='CB'?1:T[i].id==='R'?2:isLocal(T[i].id)?3:2;
+const cnt=i=>sets.reduce((a,st)=>a+st.filter(c=>c.t===i).length,0);
+const occupied=i=>cnt(i)>=CAP(i);
+const OFF=[[0,0,0],[0,0,0.5],[0,0,-0.5]];
+function cpos(s,e){const t=sets[s][e].t;let k=0;for(let j=0;j<sets.length;j++)for(let f=0;f<2;f++){if(j===s&&f===e){const o=T[t].id==='R'?[0,0.35*k,0]:(OFF[k]||[0,0,0]);const p=T[t].p;return V3(p.x+o[0],p.y+o[1],p.z+o[2])}if(sets[j][f].t===t)k++}}
+let tt=0;function toast(m,ok){clearTimeout(tt);const el=$('toast');if(!m){el.hidden=true;return}el.textContent=m;el.style.background=ok?'#3f7a52':'';el.hidden=false;tt=setTimeout(()=>el.hidden=true,3800)}
+let errs=0;
+function warn(m){errs++;if(mode==='learn')toast(m)}
+function reset(){sets=Array.from({length:NSETS},()=>[{t:null},{t:null}]);log=[];hold=null;ended=false;errs=0;lastRes=null;clearFlow();toast('');$('split').hidden=true;draw()}
+function place(ti){
+  const {s,e}=hold;const id=T[ti].id,on=node(sets[s][1-e].t),phase=isPh(id);
+  if(sets[s][1-e].t!=null){const o=cpos(s,1-e),q=T[ti].p,d=Math.hypot(o.x-q.x,o.y-q.y,o.z-q.z);if(d>S.lens[s]){toast(`Set ${s+1} is ${S.lens[s]} ft. That spot is ${Math.ceil(d)} ft away.`);return}}
+  const otherG=on?grounded(on,s):false;
+  const entry={k:'attach',s,id,phase,otherG,cbN:grounded('CB'),phaseWasG:phase?grounded(id,s):null};
+  sets[s][e].t=ti;log.push(entry);
+  if(s===sc.bad&&sets[s].filter(x=>x.t!=null).length===1)warn(`Set ${s+1} has broken strands at the ferrule. It shouldn't be on the pole.`);
+  else if(phase&&!otherG&&!entry.phaseWasG)warn('Ground end first. The other end of this set is not on anything grounded.');
+  else if(phase&&isLocal(id)&&!entry.phaseWasG){const nxt='ABC'.split('').find(p=>!grounded(p,s));if(nxt&&nxt!==id)warn(`Nearest phase first. ${nxt} comes before ${id}.`)}
+  const V=Vlive();
+  if(V>0&&!ended){
+    if(phase&&!otherG&&!entry.phaseWasG){draw();shockNow(V,`Set ${s+1} went on phase ${id} before its ground end. The loose end was hot in the lineman's hand.`);return}
+    if(!phase&&on&&isPh(on)&&!grounded(on,s)&&!otherG){draw();shockNow(V,`The lineman grabbed set ${s+1}'s ground end while its other end sat on a hot phase.`);return}
+    if(phase&&otherG&&sc.hot&&!entry.phaseWasG){draw();arc(id);return}
+  }
+  hold=sets[s][1-e].t==null?{s,e:1-e}:null;draw();
+}
+function pick(s){if(ended)return;
+  if(hold&&hold.s===s){hold=null;draw();return}
+  const st=sets[s];const e=st[0].t==null?0:st[1].t==null?1:null;
+  if(e==null){st[0].t=st[1].t=null;log.push({k:'detach',s});hold=null;draw();return}
+  hold={s,e};draw()}
+function tapClamp(s,e){if(ended)return;sets[s][e].t=null;log.push({k:'detach',s});hold={s,e};draw()}
+function checks(){
+  const ph=log.filter(x=>x.k==='attach'&&x.phase),firstPh=log.findIndex(x=>x.k==='attach'&&x.phase),test=log.findIndex(x=>x.k==='test');
+  const order=[];ph.filter(x=>isLocal(x.id)).forEach(x=>{if(!order.includes(x.id))order.push(x.id)});
+  const st=(c,p)=>p?0:c?1:-1;
+  const c=[
+   ['Tested for voltage before grounding',firstPh<0?(test>=0?1:0):(test>=0&&test<firstPh?1:-1)],
+   ['Cluster bar grounded before any phase',st(firstPh>=0&&ph[0].cbN,firstPh<0)],
+   ['Ground end first on every lead',st(ph.every(x=>x.otherG||x.phaseWasG),!ph.length)],
+   ['Nearest phase first: A, then B, then C',st(order.every((p,i)=>p==='ABC'[i]),!order.length)],
+   ['All three phases grounded',st(['A','B','C'].every(p=>grounded(p)),!ph.length)],
+   ['Grounds at his pole, not bracket only',st(!!path('A','N',null,null,true),!ph.length)],
+   ['Lineman in the EPZ: cluster bar bonded to his phase',st(!!path('A','CB',null,null,true)&&grounded('CB'),!ph.length)],
+   [`Sets rated for ${faultI().toLocaleString()} A`,edges().length===0?0:edges().every(e=>faultI()<=rating(e.i))?1:-1]];
+  if(sc.bad>=0)c.push(['Damaged set left on the truck',sets[sc.bad].some(x=>x.t!=null)?-1:1]);
+  return c}
+function prompt(){
+  let k='Next',t;
+  if(ended){k='Done';t='Try again, or pick a new scenario'}
+  else if(hold){t=`Tap where set ${hold.s+1}'s ${sets[hold.s][1-hold.e].t==null?'first end':'other end'} goes`;k='Holding set '+(hold.s+1)}
+  else if(mode!=='learn'){k=mode==='test'?'Testing':'Practice';t='Hang the grounds your way, then energize'}
+  else{const tested=log.some(x=>x.k==='test');
+    if(!tested)t='Tap the tester to test the line for voltage';
+    else if(sc.hot)t='The line tested hot. What do you do?';
+    else if(!grounded('CB'))t='Ground the cluster bar first: neutral or ground rod';
+    else{const nxt='ABC'.split('').find(p=>!grounded(p));t=nxt?`Ground phase ${nxt} next. Any route works, ground end first`:'All grounded. Hit Energize'}}
+  $('pk').textContent=k;$('pt').textContent=t}
+function tray(){
+  const coil=c=>`<svg viewBox="0 0 40 26"><ellipse cx="20" cy="13" rx="15" ry="9" stroke="${c}" stroke-width="3" fill="none"/><ellipse cx="20" cy="13" rx="9" ry="5" stroke="${c}" stroke-width="3" fill="none"/><path d="M5 13 L1 22" stroke="#8e98a1" stroke-width="3"/></svg>`;
+  let h=`<button class="tool" id="b_test"><svg viewBox="0 0 40 26"><rect x="14" y="2" width="12" height="16" rx="3" fill="#e0a800"/><rect x="18" y="18" width="4" height="7" fill="#5b646d"/><circle cx="20" cy="8" r="3" fill="#c1121f"/></svg><span>Tester</span><em>${log.some(x=>x.k==='test')?'Tested':'Test the line'}</em></button>`;
+  sets.forEach((st,s)=>{const n=st.filter(x=>x.t!=null).length,bad=s===sc.bad;
+    h+=`<button class="tool${hold&&hold.s===s?' hold':''}${n===2?' used':''}${bad?' bad':''}" data-s="${s}">${coil(bad?'#8a5a3a':'#c87a33')}<span>Set ${s+1}</span><em>${S.lens[s]} ft · ${bad?'broken':n===2?'hung':n===1?'one end':'truck'}</em></button>`});
+  if(sc.hot&&log.some(x=>x.k==='test'))h+=`<button class="tool" id="b_call" style="border-color:#3f7a52"><svg viewBox="0 0 40 26"><rect x="13" y="2" width="14" height="22" rx="3" fill="#3f7a52"/><rect x="16" y="5" width="8" height="12" fill="#e8f2ea"/></svg><span>Call operator</span><em>Stop the job</em></button>`;
+  h+=`<button class="go" id="b_go">Energize</button>`;
+  $('tray').innerHTML=h}
+$('tray').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='b_test')return test();if(b.id==='b_go')return energize();if(b.id==='b_call')return callOp();
+  if(b.dataset.s!=null)pick(+b.dataset.s)};
+function test(){if(ended)return;log.push({k:'test'});
+  if(sc.hot)toast(`Tester lights up: ${S.vsys.toLocaleString()} V. The line is energized.`);
+  else if(sc.ind)toast(`Tester reads about ${S.vi.toLocaleString()} V induced. Open, but not safe. Ground it.`);
+  else toast('No voltage. Prove the tester again, then ground.',true);
+  draw()}
+
+/* ---------- 3D ---------- */
+let R3,scene,cam,ctl,dyn,tgts,parGroup,flowG,lineman,raycaster,arcLight,arcSprite;
+const MAT={};
+function canvasTex(w,h,fn,rep){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}t.anisotropy=4;return t}
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+function init3d(){
+  const host=$('gl');
+  R3=new THREE.WebGLRenderer({antialias:true,alpha:false});R3.setPixelRatio(Math.min(devicePixelRatio,2));R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
+  host.appendChild(R3.domElement);
+  scene=new THREE.Scene();
+  scene.background=canvasTex(4,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,TH.sky[0]);gr.addColorStop(.62,TH.sky[1]);gr.addColorStop(1,TH.sky[2]);g.fillStyle=gr;g.fillRect(0,0,w,h)});
+  scene.fog=new THREE.Fog(TH.fog,90,330);
+  cam=new THREE.PerspectiveCamera(42,1,0.1,1200);
+  ctl=new THREE.OrbitControls(cam,R3.domElement);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=4;ctl.maxDistance=80;ctl.maxPolarAngle=Math.PI*0.94;ctl.enablePan=true;ctl.screenSpacePanning=true;
+  scene.add(new THREE.HemisphereLight(TH.hemi[0],TH.hemi[1],TH.hemi[2]));
+  const sun=new THREE.DirectionalLight(TH.sun[0],TH.sun[1]);sun.position.set(-30,70,45);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-20,right:20,top:45,bottom:-5,near:10,far:160});sun.shadow.bias=-0.0006;scene.add(sun);
+  if(TH.night){const fill=new THREE.PointLight('#ffd9a0',.55,60);fill.position.set(6,30,12);scene.add(fill)}
+  /* materials */
+  const wood=canvasTex(64,512,(g,w,h)=>{g.fillStyle=TH.wood[0];g.fillRect(0,0,w,h);for(let i=0;i<70;i++){g.strokeStyle=rnd()<.5?TH.wood[1]:TH.wood[2];g.globalAlpha=.25+rnd()*.35;g.lineWidth=.6+rnd()*1.6;const x=rnd()*w;g.beginPath();g.moveTo(x,0);for(let y=0;y<=h;y+=32)g.lineTo(x+Math.sin(y*.02+i)*2,y);g.stroke()}g.globalAlpha=1;for(let i=0;i<6;i++){g.fillStyle=TH.wood[2];g.globalAlpha=.5;g.beginPath();g.ellipse(rnd()*w,rnd()*h,2+rnd()*3,5+rnd()*6,0,0,7);g.fill()}},[1,3]);
+  MAT.wood=new THREE.MeshStandardMaterial({map:wood,roughness:.9,metalness:0});
+  MAT.arm=new THREE.MeshStandardMaterial({map:wood.clone(),roughness:.85});MAT.arm.map.repeat.set(3,1);MAT.arm.map.rotation=Math.PI/2;MAT.arm.map.needsUpdate=true;
+  MAT.steel=new THREE.MeshStandardMaterial({color:'#9aa3ab',roughness:.45,metalness:.7});
+  MAT.galv=new THREE.MeshStandardMaterial({color:'#b8bfc6',roughness:.35,metalness:.8});
+  MAT.por=new THREE.MeshStandardMaterial({color:TH.insul,roughness:.25,metalness:0,transparent:TH.glass,opacity:TH.glass?.82:1});
+  MAT.cond=new THREE.MeshStandardMaterial({color:'#9aa0a6',roughness:.4,metalness:.85});
+  MAT.cu=new THREE.MeshStandardMaterial({color:'#c87533',roughness:.32,metalness:.75});
+  MAT.cuBad=new THREE.MeshStandardMaterial({color:'#6e4a2c',roughness:.8,metalness:.3});
+  MAT.jacket=new THREE.MeshStandardMaterial({color:'#e7b27a',roughness:.25,metalness:.1,transparent:true,opacity:.55});
+  MAT.clamp=new THREE.MeshStandardMaterial({color:'#c9d0d6',roughness:.3,metalness:.8});
+  /* ground */
+  const grass=canvasTex(256,256,(g,w,h)=>{g.fillStyle=TH.grass[0];g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){g.fillStyle=rnd()<.5?TH.grass[1]:TH.grass[2];g.globalAlpha=.35;g.fillRect(rnd()*w,rnd()*h,1+rnd()*2,2+rnd()*3)}},[120,120]);
+  const gnd=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({map:grass,roughness:1}));gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;scene.add(gnd);
+  /* pole line: main pole at z=0, neighbors along z */
+  [-150,-75,75,150].forEach(z=>scene.add(makePole(0,z,false)));
+  scene.add(makePole(0,0,true));
+  /* conductors spanning the line */
+  const ph=[[-3.5,33.95],[0,36.45],[3.5,33.95],[1.55,29.5]];
+  const zs=[-225,-150,-75,0,75,150,225];
+  ph.forEach(([x,y],k)=>{for(let i=0;i<zs.length-1;i++){const a=new THREE.Vector3(x,y,zs[i]),b=new THREE.Vector3(x,y,zs[i+1]);const m=a.clone().lerp(b,.5);m.y-=4.2;
+    const curve=new THREE.QuadraticBezierCurve3(a,m,b);const t=new THREE.Mesh(new THREE.TubeGeometry(curve,40,k===3?.07:.06,6),MAT.cond);t.castShadow=true;scene.add(t)}});
+  /* pole ground wire and rod */
+  const pg=new THREE.CatmullRomCurve3([new THREE.Vector3(.55,29.4,0),new THREE.Vector3(.52,20,.12),new THREE.Vector3(.5,1.2,.25),new THREE.Vector3(.7,.15,.6),new THREE.Vector3(1.25,.15,1.05)]);
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(pg,80,.035,6),MAT.cu));
+  const rod=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1.4,10),MAT.cu);rod.position.set(1.3,.1,1.1);rod.castShadow=true;scene.add(rod);
+  /* cluster bar */
+  const cb=new THREE.Mesh(new THREE.BoxGeometry(1.9,.16,.12),MAT.cu);cb.position.set(0,26.5,.6);cb.castShadow=true;scene.add(cb);
+  const br=new THREE.Mesh(new THREE.BoxGeometry(.5,.45,.35),MAT.galv);br.position.set(0,26.5,.46);scene.add(br);
+  const chain=new THREE.Mesh(new THREE.TorusGeometry(.58,.04,6,30),MAT.galv);chain.rotation.x=Math.PI/2;chain.position.set(0,26.5,0);scene.add(chain);
+  /* lineman */
+  lineman=makeLineman();scene.add(lineman);
+  /* parallel line for induction */
+  parGroup=new THREE.Group();[-150,-75,0,75,150].forEach(z=>{const p=new THREE.Group();const m=new THREE.Mesh(new THREE.CylinderGeometry(.55,.75,52,12),MAT.wood);m.position.y=26;m.castShadow=true;p.add(m);const a=new THREE.Mesh(new THREE.BoxGeometry(12,.5,.5),MAT.arm);a.position.y=48;p.add(a);p.position.set(28,0,z);parGroup.add(p)});
+  [[-5.5,48.6],[0,52.2],[5.5,48.6]].forEach(([x,y])=>{for(let i=0;i<zs.length-1;i++){const a=new THREE.Vector3(28+x,y,zs[i]),b=new THREE.Vector3(28+x,y,zs[i+1]);const m=a.clone().lerp(b,.5);m.y-=5;parGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a,m,b),40,.08,6),new THREE.MeshStandardMaterial({color:'#9aa0a6',emissive:TH.accent,emissiveIntensity:.35,metalness:.8,roughness:.4})))}});
+  scene.add(parGroup);
+  dyn=new THREE.Group();scene.add(dyn);tgts=new THREE.Group();scene.add(tgts);flowG=new THREE.Group();scene.add(flowG);
+  /* arc flash light and glow */
+  arcLight=new THREE.PointLight('#cfe8ff',0,90,1.6);scene.add(arcLight);
+  arcSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(128,128,(g,w,h)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(190,225,255,.9)');r.addColorStop(1,'rgba(120,150,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h)}),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));scene.add(arcSprite);
+  raycaster=new THREE.Raycaster();
+  view('work',true);
+  addEventListener('resize',size);size();
+  bindPointer();
+  $('load').hidden=true;
+  requestAnimationFrame(loop);
+}
+function makePole(x,z,main){
+  const g=new THREE.Group();
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.42,.62,40,16),MAT.wood);pole.position.y=17.5;pole.castShadow=true;pole.receiveShadow=true;g.add(pole);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.44,.44,.12,16),MAT.galv);cap.position.y=37.5;g.add(cap);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(8.6,.36,.36),MAT.arm);arm.position.set(0,33,.0);arm.castShadow=true;g.add(arm);
+  [[-1,1],[1,1]].forEach(([sx])=>{const b=strut(V3(sx*2.4,32.82,-.05),V3(sx*.3,30.6,-.25),.05,MAT.galv);g.add(b)});
+  const ins=(px,py)=>{const pts=[];[[.04,0],[.1,.05],[.26,.12],[.27,.17],[.16,.22],[.22,.3],[.23,.35],[.13,.4],[.16,.48],[.15,.53],[.06,.6],[0,.62]].forEach(([r,y])=>pts.push(new THREE.Vector2(r,y)));
+    const m=new THREE.Mesh(new THREE.LatheGeometry(pts,18),MAT.por);m.position.set(px,py,0);m.castShadow=true;g.add(m);const pin=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.3,8),MAT.galv);pin.position.set(px,py-.12,0);g.add(pin)};
+  ins(-3.5,33.18);ins(3.5,33.18);ins(0,35.78);
+  const pp=new THREE.Mesh(new THREE.BoxGeometry(.12,.6,.12),MAT.galv);pp.position.set(0,35.5,0);g.add(pp);
+  const nb=new THREE.Mesh(new THREE.BoxGeometry(1.1,.12,.12),MAT.galv);nb.position.set(.95,29.5,0);g.add(nb);
+  const sp=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.3,14),MAT.por);sp.rotation.z=0;sp.position.set(1.55,29.5,0);g.add(sp);
+  if(!main){g.position.set(x,0,z);return g}
+  return g}
+function strut(a,b,r,mat){const A=new THREE.Vector3(a.x,a.y,a.z),B=new THREE.Vector3(b.x,b.y,b.z);const d=B.clone().sub(A);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),10),mat);m.position.copy(A.clone().add(B).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;return m}
+function ball(p,r,mat){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),mat);m.position.set(p.x,p.y,p.z);m.castShadow=true;return m}
+function makeLineman(){
+  const g=new THREE.Group();
+  const shirt=new THREE.MeshStandardMaterial({color:TH.shirt,roughness:.85}),pants=new THREE.MeshStandardMaterial({color:TH.pants,roughness:.9}),skin=new THREE.MeshStandardMaterial({color:TH.skin,roughness:.7}),
+    glove=new THREE.MeshStandardMaterial({color:'#c9a46a',roughness:.8}),boot=new THREE.MeshStandardMaterial({color:'#2b1d12',roughness:.8}),harn=new THREE.MeshStandardMaterial({color:TH.harness,roughness:.6}),hat=new THREE.MeshStandardMaterial({color:TH.hat,roughness:.35});
+  MAT.body=[shirt,pants,skin];
+  /* legs */
+  g.add(strut(HIP,KNEE,.2,pants),strut(KNEE,FOOT,.18,pants),ball(KNEE,.2,pants));
+  const H2=V3(-1.6,28.55,-.2),K2=V3(-1.45,27.55,-.45),F2=V3(-.66,27.25,-.42);g.add(strut(H2,K2,.2,pants),strut(K2,F2,.18,pants),ball(K2,.2,pants));
+  [FOOT,F2].forEach(f=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.55,.26,.26),boot);b.position.set(f.x+.05,f.y-.08,f.z);b.castShadow=true;g.add(b);g.add(strut(V3(f.x+.25,f.y-.05,f.z),V3(f.x+.45,f.y-.35,f.z),.025,MAT.steel))});
+  /* torso */
+  const torso=strut(V3(-1.52,28.45,0),V3(-1.6,30.85,.05),.42,shirt);torso.scale.set(1,1,.75);g.add(torso);
+  g.add(ball(V3(-1.52,28.5,0),.4,pants));
+  /* harness and belt */
+  const belt=new THREE.Mesh(new THREE.TorusGeometry(.43,.06,8,24),harn);belt.rotation.x=Math.PI/2;belt.position.set(-1.52,28.65,0);g.add(belt);
+  g.add(strut(V3(-1.85,30.8,.3),V3(-1.25,28.75,.32),.05,harn),strut(V3(-1.25,30.8,.3),V3(-1.85,28.75,.32),.05,harn));
+  const strap=new THREE.Mesh(new THREE.TorusGeometry(1.05,.045,8,40),new THREE.MeshStandardMaterial({color:'#2b2f33',roughness:.7}));strap.rotation.x=Math.PI/2;strap.scale.set(1.05,1,.75);strap.position.set(-.55,28.7,0);g.add(strap);
+  /* arms */
+  g.add(strut(SHO,ELB,.15,shirt),ball(ELB,.15,shirt),strut(ELB,HAND,.13,shirt),ball(HAND,.16,glove),ball(SHO,.2,shirt));
+  const S2=V3(-1.45,30.85,-.32),E2=V3(-1,30,-.55),W2=V3(-.55,29.6,-.4);g.add(strut(S2,E2,.15,shirt),ball(E2,.15,shirt),strut(E2,W2,.13,shirt),ball(W2,.16,glove),ball(S2,.2,shirt));
+  /* head */
+  g.add(strut(V3(-1.6,30.9,.05),V3(-1.62,31.25,.05),.13,skin));
+  if(TH.skull){const sk=ball(V3(-1.63,31.55,.08),.36,new THREE.MeshStandardMaterial({color:'#efe6d2',roughness:.6}));g.add(sk);
+    const eye=new THREE.MeshStandardMaterial({color:'#c8342b',emissive:'#c8342b',emissiveIntensity:.6});g.add(ball(V3(-1.48,31.6,.36),.08,eye),ball(V3(-1.78,31.6,.36),.08,eye));
+    const cone=new THREE.Mesh(new THREE.ConeGeometry(.4,1.05,18),hat);cone.position.set(-1.63,32.3,.06);cone.rotation.z=-.15;cone.castShadow=true;g.add(cone);g.add(ball(V3(-1.55,32.85,.06),.08,hat))}
+  else{g.add(ball(V3(-1.63,31.55,.08),.34,skin));
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(.4,20,12,0,Math.PI*2,0,Math.PI/2),hat);dome.position.set(-1.63,31.68,.06);dome.castShadow=true;g.add(dome);
+    const brim=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.04,24),hat);brim.position.set(-1.63,31.68,.1);g.add(brim)}
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});
+  return g}
+/* clamps and cables */
+function clampMesh(p,bad){const g=new THREE.Group();const c=new THREE.Mesh(new THREE.TorusGeometry(.17,.05,8,16,Math.PI*1.4),bad?MAT.cuBad:MAT.clamp);c.rotation.z=Math.PI*.8;g.add(c);
+  const sc=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.55,8),MAT.galv);sc.position.y=.32;g.add(sc);const eye=new THREE.Mesh(new THREE.TorusGeometry(.08,.025,6,12),MAT.galv);eye.position.y=.64;g.add(eye);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(.18,.22,.14),bad?MAT.cuBad:MAT.clamp);body.position.y=-.2;g.add(body);
+  g.scale.setScalar(1.35);g.position.set(p.x,p.y,p.z);g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
+const cableCurve=(a,b,slack,wx,wz)=>{const A=new THREE.Vector3(a.x,a.y-.3,a.z),B=new THREE.Vector3(b.x,b.y-.3,b.z);const m=A.clone().lerp(B,.5);m.y-=Math.max(.4,slack*.45);m.z+=.6+slack*.1+(wz||0);m.x+=(wx||0);
+  return new THREE.CatmullRomCurve3([A,A.clone().lerp(m,.5).add(new THREE.Vector3(0,-.2,.4)),m,B.clone().lerp(m,.5).add(new THREE.Vector3(0,-.2,.4)),B])};
+let curves={},meshes={},whip=null;
+function draw(){
+  tray();prompt();
+  if(!scene)return;
+  while(dyn.children.length){const c=dyn.children.pop();c.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+  curves={};
+  const rad=.045+S.size*.012;meshes={};
+  sets.forEach((st,s)=>{const a=st[0].t,b=st[1].t,bad=s===sc.bad;
+    if(a!=null&&b!=null){const A=cpos(s,0),B=cpos(s,1);const slack=Math.max(0,S.lens[s]-Math.hypot(A.x-B.x,A.y-B.y,A.z-B.z));const cv=cableCurve(A,B,slack);curves[s]=cv;
+      const cu=new THREE.Mesh(new THREE.TubeGeometry(cv,60,rad,8),bad?MAT.cuBad:MAT.cu);cu.castShadow=true;dyn.add(cu);
+      const jk=new THREE.Mesh(new THREE.TubeGeometry(cv,60,rad*1.35,8),MAT.jacket);dyn.add(jk);meshes[s]={cu,jk,A,B,slack,rad};
+      [[A,0],[B,1]].forEach(([p,e])=>{const m=clampMesh(p,bad);m.userData={s,e};dyn.add(m);dyn.add(hitBall(p,{s,e}))})}
+    else if(a!=null||b!=null){const e=a!=null?0:1,P=cpos(s,e);const end=V3(P.x+(P.x<0?-.6:.6),Math.max(P.y-6,1),P.z+.9);
+      const cv=new THREE.CatmullRomCurve3([new THREE.Vector3(P.x,P.y-.3,P.z),new THREE.Vector3(P.x,P.y-3,P.z+.6),new THREE.Vector3(end.x,end.y,end.z)]);
+      dyn.add(new THREE.Mesh(new THREE.TubeGeometry(cv,30,rad,8),bad?MAT.cuBad:MAT.cu));const m=clampMesh(P,bad);dyn.add(m);dyn.add(hitBall(P,{s,e}));
+      dyn.add(clampMesh(end,bad))}
+  });
+  /* targets */
+  while(tgts.children.length)tgts.children.pop();
+  const cbFree=T.findIndex((x,i)=>x.id==='CB'&&!occupied(i));
+  if(hold)T.forEach((t,i)=>{if(occupied(i))return;if(t.id==='CB'&&i!==cbFree)return;
+    const p=t.p,fs=isLocal(t.id)||t.id==='CB'||t.id==='R'?1:2.2;const ring=new THREE.Mesh(new THREE.TorusGeometry(.42*fs,.07*fs,10,32),new THREE.MeshBasicMaterial({color:TH.accent,transparent:true,opacity:.95,depthTest:false}));ring.position.set(p.x,p.y,p.z);ring.renderOrder=10;ring.userData.pulse=true;
+    const glow=new THREE.Mesh(new THREE.SphereGeometry(.38*fs,16,12),new THREE.MeshBasicMaterial({color:TH.accent,transparent:true,opacity:.28,depthTest:false}));glow.position.copy(ring.position);glow.renderOrder=9;
+    const hit=new THREE.Mesh(new THREE.SphereGeometry(1.1*fs,10,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.copy(ring.position);hit.userData.t=i;
+    tgts.add(ring,glow,hit)});
+  labels();
+}
+function hitBall(p,ud){const h=new THREE.Mesh(new THREE.SphereGeometry(.7,8,6),new THREE.MeshBasicMaterial({visible:false}));h.position.set(p.x,p.y,p.z);h.userData.c=ud;return h}
+/* floating labels */
+let LB=[];
+function labels(){const host=$('lbls');host.innerHTML='';LB=[];
+  T.forEach((t,i)=>{if(!t.l)return;const free=t.id==='CB'?T.some((x,j)=>x.id==='CB'&&!occupied(j)):!occupied(i);const show=lblOn||(hold&&free);if(!show)return;
+    const side=t.id==='B'||/^B[bf]$/.test(t.id)?'u':t.id==='CB'?'d':t.p.x<-1?'l':'r';
+    const el=document.createElement('div');el.className='lbl '+side+(hold&&free?' hot':'');el.textContent=t.l;host.appendChild(el);LB.push({el,p:t.p})});
+  if(lastRes&&lastRes.nodes)lastRes.nodes.forEach(n=>{const el=document.createElement('div');el.className='lbl v';el.textContent=n.txt;host.appendChild(el);LB.push({el,p:n.p})})}
+const tmpV=()=>new THREE.Vector3();
+function placeLabels(){const w=$('gl').clientWidth,h=$('gl').clientHeight;LB.forEach(l=>{const v=new THREE.Vector3(l.p.x,l.p.y,l.p.z).project(cam);const vis=v.z<1&&v.z>-1;l.el.style.opacity=vis?1:0;l.el.style.left=((v.x+1)/2*w)+'px';l.el.style.top=((1-v.y)/2*h)+'px'})}
+/* camera views */
+const VIEWS={up:{p:[4.5,5,7.5],t:[-0.8,28.5,0]},work:{p:[-9,32.5,21],t:[-0.6,31.2,0]},ground:{p:[9,7,24],t:[0,12,0]},wide:{p:[22,24,44],t:[0,20,0]}};
+let camAnim=null;
+function view(k,now){const v=VIEWS[k];const to={p:new THREE.Vector3(...v.p),t:new THREE.Vector3(...v.t)};
+  if(now){cam.position.copy(to.p);ctl.target.copy(to.t);ctl.update();return}
+  camAnim={fp:cam.position.clone(),ft:ctl.target.clone(),to,t0:performance.now()}}
+let lblOn=false;
+$('views').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='b_lbl'){lblOn=!lblOn;b.setAttribute('aria-pressed',lblOn);labels();return}view(b.dataset.v)};
+function size(){if(!R3)return;const w=$('gl').clientWidth,h=$('gl').clientHeight;R3.setSize(w,h,false);cam.aspect=w/h;
+  cam.fov=w/h<0.8?58:w/h<1.3?48:40;cam.updateProjectionMatrix()}
+/* pointer: tap vs orbit */
+function bindPointer(){let down=null;const el=R3.domElement;
+  el.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
+  el.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>8)return;
+    const r=el.getBoundingClientRect();const m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);raycaster.setFromCamera(m,cam);
+    if(hold){const hits=raycaster.intersectObjects(tgts.children.filter(o=>o.userData.t!=null));if(hits.length){place(hits[0].object.userData.t);return}hold=null;draw();return}
+    const hc=raycaster.intersectObjects(dyn.children.filter(o=>o.userData.c));if(hc.length){const{s,e:en}=hc[0].object.userData.c;tapClamp(s,en)}})}
+/* current flow particles */
+let parts=[];
+function clearFlow(){parts=[];if(flowG)while(flowG.children.length)flowG.children.pop();if(MAT.body)MAT.body.forEach(m=>{m.emissive&&m.emissive.set('#000')})}
+function flow(mA,col){clearFlow();
+  const pm=new THREE.MeshBasicMaterial({color:'#ffd166',blending:THREE.AdditiveBlending,transparent:true,depthTest:false});
+  edges().forEach(e=>{const cv=curves[e.i];if(!cv)return;for(let k=0;k<14;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),pm);m.renderOrder=11;flowG.add(m);parts.push({m,cv,s:e.i,o:k/14,spd:.35})}});
+  if(mA>=1){const bc=new THREE.CatmullRomCurve3([HAND,ELB,SHO,HIP,KNEE,FOOT,T[5].p].map(p=>new THREE.Vector3(p.x,p.y,p.z+.45)));
+    const bm=new THREE.MeshBasicMaterial({color:col,blending:THREE.AdditiveBlending,transparent:true,depthTest:false});const n=Math.min(18,Math.round(4+Math.log10(mA)*4));
+    for(let k=0;k<n;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(mA>500?.16:.11,8,6),bm);m.renderOrder=12;flowG.add(m);parts.push({m,cv:bc,o:k/n,spd:.25})}
+    if(mA>=50&&MAT.body)MAT.body.forEach(m=>{m.emissive.set(col);m.emissiveIntensity=.55})}}
+let arcT=-1,arcPos=null;
+function loop(ts){requestAnimationFrame(loop);
+  if(camAnim){const k=Math.min(1,(ts-camAnim.t0)/900),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cam.position.lerpVectors(camAnim.fp,camAnim.to.p,e);ctl.target.lerpVectors(camAnim.ft,camAnim.to.t,e);if(k>=1)camAnim=null}
+  ctl.update();if(cam.position.y<4.8){cam.position.y=4.8}
+  tgts.children.forEach(o=>{if(o.userData.pulse){const s=1+Math.sin(ts/180)*.18;o.scale.set(s,s,s);o.lookAt(cam.position)}});
+  if(whip){const k=(ts-whip.t0)/1000;if(k>2.2)whip=null;else whip.list.forEach(w=>{const M=meshes[w.s];if(!M)return;const dec=Math.exp(-k*1.6),off=Math.sin(k*2*Math.PI*7+w.ph)*w.amp*dec;
+    const cv=cableCurve(M.A,M.B,M.slack,off,Math.abs(off)*.7);curves[w.s]=cv;M.cu.geometry.dispose();M.cu.geometry=new THREE.TubeGeometry(cv,40,M.rad,8);M.jk.geometry.dispose();M.jk.geometry=new THREE.TubeGeometry(cv,40,M.rad*1.35,8)})}
+  parts.forEach(p=>{const cv=(p.s!=null&&curves[p.s])||p.cv;const pt=cv.getPointAt(((p.o+ts/1000*p.spd)%1));p.m.position.copy(pt)});
+  if(arcT>=0){const k=(ts-arcT)/900;if(k>1){arcT=-1;arcLight.intensity=0;arcSprite.material.opacity=0}else{const fl=(Math.sin(k*60)>0?1:.35)*(1-k);arcLight.intensity=9*fl;arcSprite.material.opacity=fl;const s=3+fl*5;arcSprite.scale.set(s,s,s)}}
+  if(!$('gl').hidden){R3.render(scene,cam);placeLabels()}}
+function bang(at){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const bolt=()=>{let x=10+Math.random()*30,y=0,p=[[x,y]];while(y<100){y+=6+Math.random()*10;x+=(Math.random()-.4)*14;p.push([x,y])}return p.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ')};
+  $('bolt1').setAttribute('points',bolt());$('bolt2').setAttribute('points',bolt());
+  const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
+  if(at&&arcLight){arcLight.position.set(at.x,at.y+.5,at.z+.8);arcSprite.position.set(at.x,at.y,at.z+.3);arcT=performance.now()}
+  if(TH.shake){const a=document.querySelector('.app');a.animate([{transform:'translate(0,0)'},{transform:'translate(-8px,4px)'},{transform:'translate(7px,-5px)'},{transform:'translate(-5px,3px)'},{transform:'translate(0,0)'}],{duration:600})}}
+
+/* ---------- outcomes ---------- */
+function saveLog(o){try{const L=JSON.parse(localStorage.getItem('gsim3log')||'[]');const d=new Date();L.unshift({t:d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}),scn:sc.t,mode,big:o.big,title:o.title,errs:checks().filter(c=>c[1]<0).length+(o.extra||[]).length});localStorage.setItem('gsim3log',JSON.stringify(L.slice(0,200)))}catch(e){}}
+function finish(o){ended=true;hold=null;lastRes=o;draw();saveLog(o);
+  const icon=o.lvl<=1?'<circle cx="28" cy="28" r="26" fill="#fff" opacity=".2"/><path d="M15 29 l9 9 l17 -19" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':o.lvl===2?'<circle cx="28" cy="28" r="26" fill="#fff" opacity=".2"/><path d="M28 13 v19 M28 40 v3" stroke="#fff" stroke-width="6" stroke-linecap="round"/>':'<circle cx="28" cy="28" r="26" fill="#fff" opacity=".2"/><path d="M17 17 l22 22 M39 17 l-22 22" stroke="#fff" stroke-width="6" stroke-linecap="round"/>';
+  $('ricon').innerHTML=icon;$('res').style.background=o.col;$('rn').textContent=o.big;$('rv').textContent=o.title;$('rd').textContent=o.sub;
+  const list=checks().map(([l,s])=>({l,s})).filter(x=>x.s!==0);(o.extra||[]).forEach(l=>list.unshift({l,s:-1}));
+  if(mode==='practice')list.push({l:`Warnings during the install: ${errs}`,s:errs?-1:1});
+  $('rlist').innerHTML=list.map(x=>`<li class="${x.s>0?'ok':'no'}"><b>${x.s>0?'✓':'✕'}</b><span>${x.l}</span></li>`).join('');
+  $('b_again').textContent=mode==='test'?'Next attempt':'Try again';
+  setTimeout(()=>{$('rsl').hidden=false},o.delay??1300)}
+function shockNow(V,msg){const{Rb}=body();const mA=V/Rb*1000,t=sc.hot?tClear():3;const v=verdict(mA,t);bang(HAND);flow(mA,v[2]);
+  finish({big:fmtA(mA),title:v[0],sub:`Shock during the install. ${v[1]}. Limit for this lineman: ${fmtA(v[3])}.`,col:v[2],lvl:v[4],extra:[msg]})}
+function arc(id){const t=T.find(x=>x.id===id);bang(t.p);finish({big:'Arc flash',title:'Grounded a hot line',sub:`The breaker tripped and the ${id} clamp flashed. The grounds did their job, but the tester told you the line was hot.`,col:'#d06a00',lvl:2,extra:['Grounds went on a line that tested energized. Stop and call the operator.']})}
+function callOp(){finish({big:'Right call',title:'Job stopped',sub:'The line tested hot after the clearance. You stopped, called the operator and kept everyone off the pole. That is the job.',col:'#3f7a52',lvl:0,delay:200})}
+function energize(){
+  if(ended)return;hold=null;
+  const{Rb}=body();const ind=sc.ind;const I=ind?S.ii:faultI(),Vopen=ind?S.vi:S.vsys,extra=[];let t=ind?3:tClear(),V,failed=new Set();
+  if(!ind){edges().forEach(e=>{if(I>rating(e.i))failed.add(e.i)});if(failed.size)extra.push(`Set ${[...failed].map(i=>i+1).join(', ')} melted or blew off the clamp. ${[...failed].includes(sc.bad)?'Damaged gear fails first.':`${I.toLocaleString()} A is too much for ${SIZES[S.size][0]} in this condition.`}`)}
+  const pAN=path('A','N',null,failed),pACB=path('A','CB',null,failed,true),cbN=!!path('CB','N',null,failed);
+  const Z=p=>p.reduce((a,x)=>a+x.z,0);let rise=0;
+  if(pAN&&pACB&&cbN)V=I*Z(pACB);
+  else if(pAN){rise=I*ZRISE;V=I*(Z(pAN)+ZRISE);const brk=pAN.some(x=>x.i<0);
+    extra.push(brk?`Bracket grounds only. Nothing at his pole and no cluster bar. The fault current ran down the span past him, and the whole grounded system rose about ${fmtV(rise)} above the pole he was standing on. He was the bridge.`
+      :`Not in an EPZ. Phase A is grounded at his pole, but the cluster bar under him isn't bonded to it. The grounded system rose about ${fmtV(rise)} above the pole he was standing on, and he was the bridge.`)}
+  else if(pACB){V=Vopen*Z(pACB)/(Z(pACB)+25);t=3;extra.push('Cluster bar not grounded to the neutral or rod. The fault never clears; a groundman touching the pole would not make it.')}
+  else{V=Vopen;extra.push('Phase A, the one in his hand, was not grounded. He was the path.')}
+  const hotP=['B','C'].filter(p=>!path(p,'N',null,failed));if(hotP.length)extra.push(`Phase${hotP.length>1?'s':''} ${hotP.join(' and ')} still hot within reach.`);
+  [...failed].forEach(i=>{sets[i][0].t=null})/* blown set falls off */;
+  const mA=V/Rb*1000,v=verdict(mA,t),Ig=Math.max(0,I-V/Rb);if(rise&&v[4]<=1)v[0]='Made it home, by luck';
+  const sp=$('split');sp.innerHTML=`<span>${ind?'Induced current':'Fault current'}</span><b>${I.toLocaleString()} A</b><span>Through the ground sets: <b>${Ig>=100?Math.round(Ig).toLocaleString():Ig.toFixed(1)} A</b></span><span>Through the lineman: <b style="color:${v[2]}">${fmtA(mA)}</b></span><span>Across his body: <b>${fmtV(V)}</b></span>${rise?`<span>Not bonded: system rose <b>${fmtV(rise)}</b></span>`:''}`;sp.hidden=false;
+  bang(T[0].p);draw();
+  if(!ind){const list=[];edges().forEach(e=>{const M=meshes[e.i];if(!M)return;const amp=Math.min(3.5,M.slack*.35*Math.min(2,I/8000));if(amp>.05)list.push({s:e.i,amp,ph:Math.random()*6});
+      if(M.slack>=6&&I>=5000)extra.push(`Set ${e.i+1} had about ${Math.round(M.slack)} ft of slack. Under ${I.toLocaleString()} A it whipped hard enough to strike the lineman or tear a clamp loose. Keep leads short.`)});
+    if(list.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches)whip={t0:performance.now(),list}}
+  flow(mA,v[2]);
+  const o={big:fmtA(mA),title:v[0],sub:`${ind?'Induction':'Backfeed fault'}: ${fmtV(V)} across the lineman. ${v[1]}. Limit for this lineman: ${fmtA(v[3])} at ${t>=3?'3+':t.toFixed(2)} s.`,col:v[2],lvl:v[4],extra,
+    nodes:[{p:V3(HAND.x-.4,HAND.y+.2,HAND.z+.3),txt:fmtV(V)+' across body'}]};
+  finish(o);
+}
+
+/* ---------- scenario, modes, settings ---------- */
+let pickSc=0;
+$('scl').innerHTML=SCN.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===0}"><b>${x.t}</b><span>${x.d}</span></button>`).join('');
+$('scl').onclick=e=>{const b=e.target.closest('button');if(!b)return;pickSc=+b.dataset.i;[...$('scl').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('gm').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.v;[...$('gm').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('b_start').onclick=()=>{sc=SCN[pickSc];$('scn').hidden=true;$('rsl').hidden=true;setMode(1);if(parGroup)parGroup.visible=sc.ind;reset();view('work')};
+$('b_scn').onclick=()=>{$('scn').hidden=false};
+$('b_again').onclick=()=>{$('rsl').hidden=true;reset()};
+$('b_new').onclick=()=>{$('rsl').hidden=true;$('scn').hidden=false};
+$('b_look').onclick=()=>{$('rsl').hidden=true};
+function showLog(){let L=[];try{L=JSON.parse(localStorage.getItem('gsim3log')||'[]')}catch(e){}
+  $('logb').innerHTML=L.length?L.map(r=>`<tr><td>${esc(r.t)}</td><td>${esc(r.scn)}</td><td>${r.mode==='test'?'<b>Testing</b>':r.mode==='practice'?'Practice':'Learning'}</td><td>${esc(r.big)}</td><td>${esc(r.title)}</td><td>${esc(r.errs)}</td></tr>`).join(''):'<tr><td colspan="6">No rounds yet.</td></tr>';
+  $('logv').hidden=false}
+$('b_log').onclick=showLog;
+$('b_logx').onclick=()=>{$('logv').hidden=true};
+$('b_logclr').onclick=()=>{try{localStorage.removeItem('gsim3log')}catch(e){}showLog()};
+const openD=o=>{$('drawer').hidden=!o;$('scrim').hidden=!o};
+$('b_set').onclick=()=>openD(true);$('b_close').onclick=()=>openD(false);$('scrim').onclick=()=>openD(false);
+addEventListener('keydown',e=>{if(e.key==='Escape')openD(false)});
+function setMode(m){$('stage').classList.toggle('m2',m===2);$('gl').hidden=m!==1;$('lbls').hidden=m!==1;$('views').hidden=m!==1;if(m!==1)$('split').hidden=true;
+  $('s2').toggleAttribute('hidden',m!==2);$('stp').hidden=m!==2;$('tray').hidden=m!==1;$('prompt').hidden=m!==1;$('m1').setAttribute('aria-pressed',m===1);$('m2').setAttribute('aria-pressed',m===2);if(m===2)u2();else size()}
+$('m1').onclick=()=>setMode(1);$('m2').onclick=()=>setMode(2);
+function seg(id,key,num){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=num?+b.dataset.v:b.dataset.v;[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x===b));labelsUI();u2();if(!ended)draw()}}
+seg('sex','sex',false);seg('skin','skin',true);seg('vsys','vsys',true);seg('size','size',true);seg('clamp','clamp',true);
+[['wt','wt'],['cyc','cyc'],['mi','mi'],['vi','vi'],['ii','ii']].forEach(([id,k])=>$(id).oninput=()=>{S[k]=+$(id).value;labelsUI();u2();if(!ended)draw()});
+function lensUI(){$('lens').innerHTML=S.lens.map((v,i)=>`<label style="display:grid;gap:2px;font-size:12.5px">Set ${i+1}<select data-i="${i}" style="font:600 15px inherit;padding:6px;border-radius:8px;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink)">${LENS.map(n=>`<option value="${n}"${n===v?' selected':''}>${n} ft</option>`).join('')}</select></label>`).join('')}
+$('lens').onchange=e=>{const s=e.target.closest('select');if(!s)return;S.lens[+s.dataset.i]=+s.value;if(!ended)draw()};
+function labelsUI(){$('o_wt').textContent=S.wt+' lb';$('o_cyc').textContent=S.cyc+' cycles ('+tClear().toFixed(2)+' s)';$('o_mi').textContent=S.mi.toFixed(1)+' mi, about '+faultI().toLocaleString()+' A';$('o_vi').textContent=S.vi.toLocaleString()+' V';$('o_ii').textContent=S.ii+' A'}
+
+/* ---------- step and touch (true scale, 14 px per ft) ---------- */
+const PX=14,X0=404,X=d=>X0+d*PX,R0=3,MAT2=[0,5],REACH=4.5;
+let touch=false,mat=false,D=3,dragP=false;
+const VofD=(Vg,d)=>Vg*R0/(R0+Math.max(0,d));
+$('t_on').onclick=()=>{touch=!touch;$('t_on').setAttribute('aria-pressed',touch);u2()};
+$('m_on').onclick=()=>{mat=!mat;$('m_on').setAttribute('aria-pressed',mat);u2()};
+['i_g','i_s'].forEach(id=>$(id).oninput=u2);
+const P2=[['Long stride near the truck',2.5,3,false,false],['Shuffle out',2.5,0.25,false,false],['Hand on the truck',2,1,true,false],['On the ground mat',2.5,1,true,true],['One foot off the mat',4,2.5,true,true]];
+$('p2').innerHTML=P2.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+$('p2').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=P2[+b.dataset.i];D=p[1];$('i_s').value=p[2];touch=p[3];mat=p[4];$('t_on').setAttribute('aria-pressed',touch);$('m_on').setAttribute('aria-pressed',mat);openD(false);setMode(2)};
+const s2=$('s2');
+const toSvg=(el,e)=>{const p=el.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(el.getScreenCTM().inverse())};
+const moveP=e=>{const p=toSvg(s2,e);D=Math.max(0.75,Math.min(38,Math.round((p.x-X0)/PX*4)/4));u2()};
+s2.addEventListener('pointerdown',e=>{dragP=true;s2.setPointerCapture(e.pointerId);moveP(e)});
+s2.addEventListener('pointermove',e=>{if(dragP)moveP(e)});
+s2.addEventListener('pointerup',()=>dragP=false);s2.addEventListener('pointercancel',()=>dragP=false);
+function truck(G){const ft=PX,x0=X0-26*ft;
+  const wheel=x=>`<circle cx="${x}" cy="${G-1.6*ft}" r="${1.6*ft}" fill="#1e2226"/><circle cx="${x}" cy="${G-1.6*ft}" r="${.7*ft}" fill="#8e98a1"/>`;
+  return `<rect x="${x0}" y="${G-4*ft}" width="${26*ft}" height="${1.6*ft}" rx="4" fill="#3a4148"/>
+  <path d="M${x0} ${G-4*ft} V${G-8.5*ft} Q${x0} ${G-9.4*ft} ${x0+1*ft} ${G-9.4*ft} H${x0+6.5*ft} L${x0+7.8*ft} ${G-7*ft} V${G-4*ft} Z" fill="#e8e8e4" stroke="#3a4148" stroke-width="2"/>
+  <path d="M${x0+1.2*ft} ${G-8.6*ft} H${x0+5.8*ft} L${x0+6.8*ft} ${G-6.8*ft} H${x0+1.2*ft} Z" fill="#7fa4b8"/>
+  <rect x="${x0+8.5*ft}" y="${G-9*ft}" width="${17.5*ft}" height="${5*ft}" rx="3" fill="#e8e8e4" stroke="#3a4148" stroke-width="2"/>
+  <rect x="${x0+21*ft}" y="${G-10.6*ft}" width="${3*ft}" height="${1.6*ft}" fill="#3a4148"/>
+  <path d="M${x0+22.5*ft} ${G-10.6*ft} L${x0+8*ft} 34" stroke="#e8e8e4" stroke-width="${1.1*ft}" stroke-linecap="round"/>
+  <rect x="${x0+5.8*ft}" y="16" width="${3.4*ft}" height="${3.2*ft}" rx="4" fill="#c0261d"/>
+  <path d="M${X0-1*ft} ${G-4*ft} V${G}" stroke="#3a4148" stroke-width="${.6*ft}"/><rect x="${X0-2*ft}" y="${G-6}" width="${2.4*ft}" height="6" fill="#3a4148"/>
+  ${wheel(x0+4.5*ft)}${wheel(x0+17.5*ft)}${wheel(x0+21.3*ft)}
+  <text x="${x0}" y="${G-10.2*ft}" class="sm">Boom in the line, truck hot</text>`}
+function u2(){
+  const Vg=+$('i_g').value,d=D,s=+$('i_s').value,{Rb}=body();
+  $('o_g').textContent=Vg.toLocaleString()+' V';$('o_s').textContent=s+' ft';
+  const f1=Math.max(0,d-s/2),f2=d+s/2,onMat=f=>mat&&f>=MAT2[0]&&f<=MAT2[1],vf=f=>onMat(f)?Vg:VofD(Vg,f);
+  const v1=vf(f1),v2=vf(f2),step=Math.abs(v1-v2),reach=d<=REACH,tOn=touch&&reach,tv=tOn?Math.abs(Vg-Math.min(v1,v2)):0;
+  const mA=Math.max(step,tv)/Rb*1000,v=verdict(mA,tClear());
+  $('s2s').textContent=fmtV(step);$('s2t').textContent=touch?(reach?fmtV(tv):'out of reach'):'none';
+  $('r2').style.background=v[2];$('r2n').textContent=fmtA(mA);$('r2v').textContent=v[0];$('r2d').textContent=`${d} ft from the truck. ${tv>step?'Hand to feet.':'Foot to foot.'} Drag the worker to move.`;
+  const G=380,top=60,ph=140,vy=x=>top+ph-(x/Vg)*ph;
+  let h=`<defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${TH.sky[0]}"/><stop offset="1" stop-color="${TH.sky[2]}"/></linearGradient></defs><rect x="-1200" y="-600" width="3400" height="1200" fill="url(#sky2)"/>`;
+  h+=`<line x1="-1200" y1="22" x2="2200" y2="22" stroke="var(--ink)" stroke-width="3"/><path d="M${X0-26*PX+8*PX-14} 26 l10 -14 l2 10 l10 -12" stroke="#e0a800" stroke-width="3" fill="none"/>`;
+  h+=`<rect x="-1200" y="${G}" width="3400" height="1200" fill="${TH.soil}"/><rect x="-1200" y="${G}" width="3400" height="6" fill="${TH.grass[0]}"/>`;
+  for(let k=0;k<40;k++)h+=`<rect x="${X(k)}" y="${G}" width="${PX+.5}" height="9" fill="#e0a800" opacity="${(VofD(Vg,k+.5)/Vg*.95).toFixed(2)}"/>`;
+  for(let k=0;k<=40;k+=5)h+=`<text x="${X(k)}" y="${G+36}" text-anchor="middle" class="sm" style="stroke:${TH.soil};fill:#fff">${k} ft</text>`;
+  const pts=[];for(let k=0;k<=40;k+=.25)pts.push(`${X(k).toFixed(1)},${vy(VofD(Vg,k)).toFixed(1)}`);
+  h+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--accent)" stroke-width="4"/>`;
+  h+=`<text x="${X(12)}" y="${top+10}">Voltage on the ground</text><text x="${X0+8}" y="${top-8}" class="sm">${Vg.toLocaleString()} V</text>`;
+  h+=truck(G);
+  if(mat)h+=`<rect x="${X(MAT2[0])}" y="${G-5}" width="${(MAT2[1]-MAT2[0])*PX}" height="7" fill="#c87a33"/>`;
+  [[f1,v1],[f2,v2]].forEach(([f,x])=>{h+=`<line x1="${X(f)}" y1="${G}" x2="${X(f)}" y2="${vy(x)}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".5"/><circle cx="${X(f)}" cy="${vy(x)}" r="6" fill="var(--accent)"/>`});
+  if(step>0.5)h+=`<text x="${(X(f1)+X(f2))/2}" y="${Math.min(vy(v1),vy(v2))-12}" text-anchor="middle">${fmtV(step)} step</text>`;
+  const hx=X(d),col=v[2],hip=G-3*PX,sh=G-4.7*PX,hd=G-5.55*PX;
+  h+=`<rect x="${hx-30}" y="${G-6.5*PX}" width="60" height="${6.5*PX}" fill="transparent"/><g stroke="${col}" stroke-width="6" stroke-linecap="round" fill="none"><line x1="${X(f1)}" y1="${G-2}" x2="${hx}" y2="${hip}"/><line x1="${X(f2)}" y1="${G-2}" x2="${hx}" y2="${hip}"/><line x1="${hx}" y1="${hip}" x2="${hx}" y2="${sh+4}"/>`;
+  h+=tOn?`<line x1="${hx}" y1="${sh+6}" x2="${X0+1}" y2="${G-4.6*PX}"/>`:`<line x1="${hx}" y1="${sh+6}" x2="${hx+12}" y2="${hip+2}"/>`;
+  h+=`<circle cx="${hx}" cy="${hd}" r="${.45*PX}" fill="var(--card)"/></g><g transform="translate(${hx} ${hd-.3*PX}) scale(.55)"><path d="M-17 -2 Q0 -28 17 -2 Z" fill="#f4f4f0" stroke="#999"/></g>`;
+  s2.innerHTML=h;
+}
+
+lensUI();labelsUI();reset();u2();
+if(window.THREE&&THREE.OrbitControls){try{init3d();draw()}catch(e){$('load').textContent='3D could not start on this device: '+e.message}}
+else $('load').textContent='The 3D library did not load. Check the connection and reload.';
+}
+</script>
+</body>
+</html>
