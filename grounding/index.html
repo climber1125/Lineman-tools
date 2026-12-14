@@ -25,7 +25,8 @@ button{font:600 15px Inter,system-ui,sans-serif;cursor:pointer;color:inherit}
 .prompt{flex:1;min-width:0}
 .prompt small{display:block;font-size:12px;font-weight:700;color:var(--accent)}
 .prompt b{display:block;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tbtns{flex:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tbtns{flex:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#b_fs{order:-1}
+@media(max-width:900px){.tbtns{flex:1 1 auto;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.tbtns .ib{flex:none}}
 .ib{background:var(--card);border:1.5px solid var(--rule);border-radius:10px;padding:6px 11px;min-height:38px;font-size:14px}
 .ib[aria-pressed=true]{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
 .stage{position:relative;min-height:0;overflow:hidden;background:var(--sky2)}
@@ -97,6 +98,23 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 .about{font-size:12.5px;color:var(--mute);margin-top:16px}
 #s2{position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:none}
 .stage.m2 #s2{right:min(320px,42%);width:auto;height:auto}
+body.fs .tbtns .ib:not(#b_fs):not(#m1):not(#m2):not(#m3){display:none}body.fs .top{padding-block:3px}
+#s3{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.stage.m3 #s3{width:calc(100% - min(340px,44%));height:100%}
+#bodyp{width:min(330px,42%)}
+#s3 text{font:700 16px Inter,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sky2);stroke-width:5px}
+#s3 .sm{font-size:14px;font-weight:600}
+.cur{stroke-dasharray:10 14;animation:run .6s linear infinite}
+@keyframes run{to{stroke-dashoffset:-24}}
+.lad{display:grid;gap:4px}
+.lad div{display:grid;grid-template-columns:minmax(0,8.6em) minmax(0,1fr);gap:8px;padding:5px 8px;border-radius:8px;font-size:12.5px;border-left:5px solid var(--c);opacity:.8}
+.lad div b{font-size:12.5px}
+.lad .on{background:color-mix(in srgb,var(--c) 26%,transparent);opacity:1;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--c)}
+.lad .src{display:block;border:0;padding:2px 0 0;font-size:11.5px;color:var(--mute);opacity:1}
+.inj{display:flex;flex-wrap:wrap;gap:6px}
+.inj span{padding:4px 10px;border-radius:999px;border:1.5px solid var(--rule);font-size:12.5px;font-weight:700;opacity:.45}
+.inj .on{opacity:1;border-color:#b00f1c;background:#b00f1c;color:#fff}
+.boxh{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 2px}
 .st{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:10px;bottom:10px;width:min(300px,40%);display:flex;flex-direction:column;gap:8px;overflow-y:auto}
 .st .rd{border-radius:14px;padding:10px 14px;color:#fff}
 .st .rd .n{font:800 32px/1 Figtree,Inter,sans-serif}
@@ -105,7 +123,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 .st .box{background:var(--card);border:1.5px solid var(--rule);border-radius:14px;padding:10px 12px;display:grid;gap:8px}
 #s2 text{font:700 17px Inter,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sky2);stroke-width:5px}
 #s2 .sm{font-size:15px;font-weight:600}
-@media(max-aspect-ratio:1/1){.stage.m2 #s2{right:0;bottom:44%}.st{left:10px;right:10px;width:auto;top:auto;bottom:10px;max-height:42%}}
+@media(max-aspect-ratio:1/1){.stage.m3 #s3{width:100%;height:54%}#bodyp{width:auto;max-height:44%}.stage.m2 #s2{right:0;bottom:44%}.st{left:10px;right:10px;width:auto;top:auto;bottom:10px;max-height:42%}}
 @media(max-height:460px){.top{padding-block:4px}.prompt small{display:none}.prompt b{font-size:14px}.ib{min-height:32px;padding:4px 9px;font-size:13px}.tray{padding-block:5px}.tool{min-width:58px;padding:3px 6px}.tool svg{display:none}.go{min-width:96px;font-size:15px}.card{padding:14px 16px}.res{padding:10px 12px;gap:10px}.res svg{width:38px;height:38px}.res .n{font-size:30px}.big{min-height:40px;padding:8px 14px;font-size:15px}.list{grid-template-columns:repeat(2,minmax(0,1fr))}.list li{font-size:13.5px}.split{padding:5px 9px;min-width:150px}.views button{min-height:30px;padding:3px 8px}}
 @media(max-width:560px){.scen{grid-template-columns:minmax(0,1fr)}.top{flex-wrap:wrap}.prompt{flex-basis:100%}.split{min-width:0;font-size:12px}}
 
@@ -117,8 +135,8 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
   <div class="top">
     <div class="prompt" id="prompt"><small id="pk">Next</small><b id="pt">Loading the pole…</b></div>
     <div class="tbtns">
-      <button class="ib" id="m1" aria-pressed="true">Grounds</button><button class="ib" id="m2" aria-pressed="false">Step and touch</button>
-      <button class="ib" id="b_scn">Scenario</button><button class="ib" id="b_log">Results</button><button class="ib" id="b_set">Settings</button>
+      <button class="ib" id="m1" aria-pressed="true">Grounds</button><button class="ib" id="m2" aria-pressed="false">Step and touch</button><button class="ib" id="m3" aria-pressed="false">Body</button>
+      <button class="ib" id="b_scn">Scenario</button><button class="ib" id="b_log">Results</button><button class="ib" id="b_set">Settings</button><button class="ib" id="b_fs" aria-pressed="false">Full screen</button>
     </div>
   </div>
   <div class="stage" id="stage">
@@ -128,6 +146,19 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
     <div class="views" id="views"><button data-v="work">Work view</button><button data-v="ground">Ground</button><button data-v="up">Look up</button><button data-v="wide">Wide</button><button id="b_lbl" aria-pressed="false">Labels</button></div>
     <div class="split" id="split" hidden></div>
     <svg id="s2" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMid meet" hidden aria-label="Voltage on the ground around an energized truck"></svg>
+    <svg id="s3" viewBox="0 0 600 520" preserveAspectRatio="xMidYMid meet" hidden aria-label="Current path through the human body"></svg>
+    <div class="st" id="bodyp" hidden>
+      <div class="rd" id="r3"><div style="font-size:12px" id="r3l">Current through the body</div><div class="n" id="r3n">0</div><div class="v" id="r3v"></div><div id="r3e" style="font-weight:700;font-size:15px;margin-top:4px"></div><div class="d" id="r3d"></div></div>
+      <div class="box"><div class="boxh">Effects of current on the body</div><div class="lad" id="lad3"></div></div>
+      <div class="box"><div class="boxh">Electrical injuries</div><div class="inj" id="inj3"></div></div>
+      <div class="box">
+        <div><div class="boxh">Voltage</div><div class="seg" id="bv"><button data-v="120" aria-pressed="true">120 V</button><button data-v="240" aria-pressed="false">240 V</button><button data-v="480" aria-pressed="false">480 V</button><button data-v="7200" aria-pressed="false">7.2 kV</button><button data-v="14400" aria-pressed="false">14.4 kV</button></div></div>
+        <div><div class="boxh">Path</div><div class="seg" id="bp"><button data-v="feet" aria-pressed="true">Hand to feet</button><button data-v="hand" aria-pressed="false">Hand to hand</button></div></div>
+        <div><div class="boxh">Skin</div><div class="seg" id="bsk"><button data-v="0" aria-pressed="true">Dry</button><button data-v="1" aria-pressed="false">Sweaty</button><button data-v="2" aria-pressed="false">Wet</button></div></div>
+        <div><div class="boxh">Rubber gloves</div><div class="seg" id="bg"><button data-v="0" aria-pressed="true">None</button><button data-v="500" aria-pressed="false">Class 00</button><button data-v="1000" aria-pressed="false">Class 0</button><button data-v="17000" aria-pressed="false">Class 2</button></div></div>
+        <label class="ctl"><span class="lr">Contact time <output id="o_bt"></output></span><input type="range" id="bt" min="0.05" max="3" step="0.05" value="0.5"></label>
+      </div>
+    </div>
     <div class="st" id="stp" hidden>
       <div class="rd" id="r2"><div style="font-size:12px">Current through the body</div><div class="n" id="r2n">0</div><div class="v" id="r2v"></div><div class="d" id="r2d"></div></div>
       <div class="box">
@@ -162,6 +193,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
     <div class="row" style="margin-bottom:10px"><button class="big" id="b_again">Try again</button><button class="big alt" id="b_new">New scenario</button><button class="big alt" id="b_look">Look at the pole</button></div>
     <h3 style="margin-top:4px">What happened</h3>
     <ul class="list" id="rlist"></ul>
+    <div id="rlad"></div>
   </div>
 </div>
 
@@ -542,10 +574,11 @@ function finish(o){ended=true;hold=null;lastRes=o;draw();saveLog(o);
   const list=checks().map(([l,s])=>({l,s})).filter(x=>x.s!==0);(o.extra||[]).forEach(l=>list.unshift({l,s:-1}));
   if(mode==='practice')list.push({l:`Warnings during the install: ${errs}`,s:errs?-1:1});
   $('rlist').innerHTML=list.map(x=>`<li class="${x.s>0?'ok':'no'}"><b>${x.s>0?'✓':'✕'}</b><span>${x.l}</span></li>`).join('');
+  $('rlad').innerHTML=o.mA!=null?`<h3>What ${fmtA(o.mA)} does to the body</h3><div class="lad">${ladder(o.mA)}</div><h3>Injuries in play</h3><div class="inj">${injuries(o.mA,o.lvl,true,o.big==='Arc flash')}</div>`:'';
   $('b_again').textContent=mode==='test'?'Next attempt':'Try again';
   setTimeout(()=>{$('rsl').hidden=false},o.delay??1300)}
 function shockNow(V,msg){const{Rb}=body();const mA=V/Rb*1000,t=sc.hot?tClear():3;const v=verdict(mA,t);bang(HAND);flow(mA,v[2]);
-  finish({big:fmtA(mA),title:v[0],sub:`Shock during the install. ${v[1]}. Limit for this lineman: ${fmtA(v[3])}.`,col:v[2],lvl:v[4],extra:[msg]})}
+  finish({mA,big:fmtA(mA),title:v[0],sub:`Shock during the install. ${v[1]}. Limit for this lineman: ${fmtA(v[3])}.`,col:v[2],lvl:v[4],extra:[msg]})}
 function arc(id){const t=T.find(x=>x.id===id);bang(t.p);finish({big:'Arc flash',title:'Grounded a hot line',sub:`The breaker tripped and the ${id} clamp flashed. The grounds did their job, but the tester told you the line was hot.`,col:'#d06a00',lvl:2,extra:['Grounds went on a line that tested energized. Stop and call the operator.']})}
 function callOp(){finish({big:'Right call',title:'Job stopped',sub:'The line tested hot after the clearance. You stopped, called the operator and kept everyone off the pole. That is the job.',col:'#3f7a52',lvl:0,delay:200})}
 function energize(){
@@ -569,7 +602,7 @@ function energize(){
       if(M.slack>=6&&I>=5000)extra.push(`Set ${e.i+1} had about ${Math.round(M.slack)} ft of slack. Under ${I.toLocaleString()} A it whipped hard enough to strike the lineman or tear a clamp loose. Keep leads short.`)});
     if(list.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches)whip={t0:performance.now(),list}}
   flow(mA,v[2]);
-  const o={big:fmtA(mA),title:v[0],sub:`${ind?'Induction':'Backfeed fault'}: ${fmtV(V)} across the lineman. ${v[1]}. Limit for this lineman: ${fmtA(v[3])} at ${t>=3?'3+':t.toFixed(2)} s.`,col:v[2],lvl:v[4],extra,
+  const o={mA,big:fmtA(mA),title:v[0],sub:`${ind?'Induction':'Backfeed fault'}: ${fmtV(V)} across the lineman. ${v[1]}. Limit for this lineman: ${fmtA(v[3])} at ${t>=3?'3+':t.toFixed(2)} s.`,col:v[2],lvl:v[4],extra,
     nodes:[{p:V3(HAND.x-.4,HAND.y+.2,HAND.z+.3),txt:fmtV(V)+' across body'}]};
   finish(o);
 }
@@ -590,12 +623,19 @@ function showLog(){let L=[];try{L=JSON.parse(localStorage.getItem('gsim3log')||'
 $('b_log').onclick=showLog;
 $('b_logx').onclick=()=>{$('logv').hidden=true};
 $('b_logclr').onclick=()=>{try{localStorage.removeItem('gsim3log')}catch(e){}showLog()};
+function fsOn(){return!!(document.fullscreenElement||document.webkitFullscreenElement)||document.body.classList.contains('fs')}
+function fsSync(){const on=fsOn();$('b_fs').setAttribute('aria-pressed',on);$('b_fs').textContent=on?'Exit full screen':'Full screen';setTimeout(size,60)}
+$('b_fs').onclick=async()=>{const d=document,el=d.documentElement;
+  if(fsOn()){try{if(d.fullscreenElement)await d.exitFullscreen();else if(d.webkitFullscreenElement)d.webkitExitFullscreen()}catch(e){}d.body.classList.remove('fs');fsSync();return}
+  d.body.classList.add('fs');try{if(el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'});else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen()}catch(e){}fsSync()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('fs');fsSync()});
+document.addEventListener('webkitfullscreenchange',()=>{if(!document.webkitFullscreenElement)document.body.classList.remove('fs');fsSync()});
 const openD=o=>{$('drawer').hidden=!o;$('scrim').hidden=!o};
 $('b_set').onclick=()=>openD(true);$('b_close').onclick=()=>openD(false);$('scrim').onclick=()=>openD(false);
 addEventListener('keydown',e=>{if(e.key==='Escape')openD(false)});
-function setMode(m){$('stage').classList.toggle('m2',m===2);$('gl').hidden=m!==1;$('lbls').hidden=m!==1;$('views').hidden=m!==1;if(m!==1)$('split').hidden=true;
+function setMode(m){$('stage').classList.toggle('m2',m===2);$('stage').classList.toggle('m3',m===3);$('s3').toggleAttribute('hidden',m!==3);$('bodyp').hidden=m!==3;$('m3').setAttribute('aria-pressed',m===3);if(m===3)u3();$('gl').hidden=m!==1;$('lbls').hidden=m!==1;$('views').hidden=m!==1;if(m!==1)$('split').hidden=true;
   $('s2').toggleAttribute('hidden',m!==2);$('stp').hidden=m!==2;$('tray').hidden=m!==1;$('prompt').hidden=m!==1;$('m1').setAttribute('aria-pressed',m===1);$('m2').setAttribute('aria-pressed',m===2);if(m===2)u2();else size()}
-$('m1').onclick=()=>setMode(1);$('m2').onclick=()=>setMode(2);
+$('m1').onclick=()=>setMode(1);$('m2').onclick=()=>setMode(2);$('m3').onclick=()=>setMode(3);
 function seg(id,key,num){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=num?+b.dataset.v:b.dataset.v;[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x===b));labelsUI();u2();if(!ended)draw()}}
 seg('sex','sex',false);seg('skin','skin',true);seg('vsys','vsys',true);seg('size','size',true);seg('clamp','clamp',true);
 [['wt','wt'],['cyc','cyc'],['mi','mi'],['vi','vi'],['ii','ii']].forEach(([id,k])=>$(id).oninput=()=>{S[k]=+$(id).value;labelsUI();u2();if(!ended)draw()});
@@ -659,6 +699,63 @@ function u2(){
   s2.innerHTML=h;
 }
 
+
+/* ---------- effects on the body ---------- */
+const LAD=[[1,'1 mA','Perception level. A faint tingle.','#3f7a52'],
+ [5,'5 mA','Slight shock. Not painful, but the startle can throw you off balance or off a pole.','#6f8f2f'],
+ [6,'6–30 mA','Painful shock, loss of muscle control. Let-go range: about 6–16 mA for women and 9–30 mA for men. Past it, you can\'t let go.','#d0a000'],
+ [50,'50–150 mA','Extreme pain, breathing stops, severe muscle contractions. Death is possible.','#d06a00'],
+ [1000,'1,000–4,300 mA','Ventricular fibrillation: the heart quivers instead of pumping. Muscle and nerve damage. Death is likely.','#c1121f'],
+ [10000,'10,000+ mA','Cardiac arrest and severe burns. Death is probable.','#6d0010']];
+function ladder(mA){let k=-1;LAD.forEach((r,i)=>{if(mA>=r[0])k=i});
+  return LAD.map((r,i)=>`<div class="${i===k?'on':''}" style="--c:${r[3]}"><b>${r[1]}${i===k?' ◀ '+esc(fmtA(mA)):''}</b><span>${r[2]}</span></div>`).join('')+
+  `<span class="src">60 Hz current, from OSHA and NIOSH (Worker Deaths by Electrocution, NIOSH 98-131). Effects vary with the person, the path and how long the contact lasts.</span>`}
+function injuries(mA,lvl,height,arcd){const on=[['Electrocution',lvl>=3],['Electric shock',mA>=1],['Burns',mA>=1000||arcd],['Falls',height&&mA>=5]];
+  return on.map(([n,o])=>`<span class="${o?'on':''}">${n}</span>`).join('')}
+const B={v:120,path:'feet',glove:0,t:0.5};
+function segB(id,key,num,after){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;B[key]=num?+b.dataset.v:b.dataset.v;[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x===b));after&&after(b);u3()}}
+segB('bv','v',true);segB('bp','path',false);segB('bg','glove',true);
+$('bsk').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.skin=+b.dataset.v;[...$('bsk').children].forEach(x=>x.setAttribute('aria-pressed',x===b));[...$('skin').children].forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===S.skin));u3();u2()};
+$('bt').oninput=()=>{B.t=+$('bt').value;u3()};
+function u3(){
+  const{Rb}=body();let R=Rb,notes=[];
+  if(B.path==='hand'){notes.push('Hand to hand goes straight across the chest and the heart.')}else notes.push('Hand to feet runs down through the chest and the heart.');
+  if(B.v>=500&&R>500){R=500;notes.push('Above about 500 V the skin breaks down, so only the body\'s inside resistance, about 500 Ω, is left.')}
+  let mA=B.v/R*1000,prot=false;
+  if(B.glove){if(B.v<=B.glove){prot=true;mA=0;notes.unshift(`Gloves rated for ${B.glove.toLocaleString()} V max use. They hold, as long as they were inspected and air-tested.`)}
+    else notes.unshift(`Gloves rated only to ${B.glove.toLocaleString()} V max use. At ${B.v.toLocaleString()} V they fail.`)}
+  const{lg}=body();let tEff=B.t;
+  if(!prot&&mA>=lg){tEff=Math.max(B.t,3);notes.push(`${fmtA(mA)} is past his let-go limit (${lg} mA), so his hand locks on and the contact lasts as long as the power does.${B.v<1000?' A breaker won\'t trip on milliamps.':''}`)}
+  const v=verdict(Math.max(mA,0.0001),tEff);
+  $('o_bt').textContent=B.t.toFixed(2)+' s ('+Math.round(B.t*60)+' cycles)';
+  $('r3').style.background=prot?'#3f7a52':v[2];$('r3n').textContent=prot?'Under 0.1 mA':fmtA(mA);$('r3v').textContent=prot?'Protected by the gloves':v[0];
+  $('r3d').textContent=`${B.v.toLocaleString()} V across about ${R.toLocaleString()} Ω. ${notes.join(' ')} Fibrillation limit for this worker at ${tEff>=3?'3+':tEff.toFixed(2)} s: ${fmtA(v[3])}.`;
+  {const mm=prot?0:mA;let k=-1;LAD.forEach((r,i)=>{if(mm>=r[0])k=i});$('r3e').textContent=k<0?'Below perception. He feels nothing.':'Effect: '+LAD[k][2];}
+  $('lad3').innerHTML=ladder(prot?0:mA);$('inj3').innerHTML=injuries(prot?0:mA,prot?0:v[4],true,false);
+  /* figure */
+  const col=prot?'#3f7a52':v[2],w=prot?0:Math.min(14,2.5+Math.log10(Math.max(mA,1))*2.6),hg=prot?0:Math.min(1,mA/v[3]);
+  let h=`<defs><radialGradient id="hg"><stop offset="0" stop-color="${col}" stop-opacity=".95"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient></defs>`;
+  h+=`<line x1="20" y1="34" x2="280" y2="34" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><text x="24" y="22" class="sm">Energized, ${B.v.toLocaleString()} V</text>`;
+  h+=`<rect x="-400" y="492" width="1400" height="400" fill="${TH.soil}"/><rect x="-400" y="492" width="1400" height="6" fill="${TH.grass[0]}"/>`;
+  if(B.path==='hand')h+=`<rect x="430" y="150" width="22" height="342" rx="4" fill="#8e98a1"/><text x="460" y="170" class="sm">Grounded steel</text>`;
+  const skin=TH.skin,shirt=TH.shirt,pants=TH.pants;
+  h+=`<g stroke-linecap="round" stroke-linejoin="round">
+   <path d="M275 300 L266 470 M325 300 L334 470" stroke="${pants}" stroke-width="30" fill="none"/>
+   <path d="M252 482 h30 M318 482 h30" stroke="#2b1d12" stroke-width="16"/>
+   <path d="M240 122 Q300 108 360 122 L350 305 Q300 318 250 305 Z" fill="${shirt}"/>
+   <path d="M246 130 L196 86 L162 44" stroke="${shirt}" stroke-width="24" fill="none"/>
+   ${B.path==='hand'?`<path d="M354 130 L388 210 L424 286" stroke="${shirt}" stroke-width="24" fill="none"/><circle cx="430" cy="290" r="13" fill="${B.glove?'#e0a800':skin}"/>`:`<path d="M354 130 L374 214 L380 296" stroke="${shirt}" stroke-width="24" fill="none"/><circle cx="381" cy="302" r="13" fill="${skin}"/>`}
+   <circle cx="158" cy="38" r="14" fill="${B.glove?'#e0a800':skin}"/>
+   <rect x="288" y="96" width="24" height="22" fill="${skin}"/><circle cx="300" cy="66" r="34" fill="${skin}"/>
+   ${TH.skull?`<circle cx="288" cy="66" r="7" fill="#c8342b"/><circle cx="312" cy="66" r="7" fill="#c8342b"/><path d="M270 44 L300 -10 L330 44 Z" fill="#c8342b"/>`:`<path d="M264 56 Q300 10 336 56 Z" fill="#f4f4f0" stroke="#b9bcb5" stroke-width="2"/><rect x="258" y="52" width="84" height="8" rx="4" fill="#f4f4f0" stroke="#b9bcb5"/>`}
+  </g>`;
+  h+=`<circle cx="318" cy="176" r="${26+hg*30}" fill="url(#hg)" opacity="${.25+hg*.75}"/><path d="M318 196 C300 182 296 168 306 160 C312 156 318 160 318 166 C318 160 324 156 330 160 C340 168 336 182 318 196 Z" fill="#c1121f"/>`;
+  if(!prot){const p=B.path==='hand'?'M160 40 L198 88 L246 130 L318 176 L356 132 L390 212 L428 288':'M160 40 L198 88 L246 130 L318 176 L302 300';
+    h+=`<path class="cur" d="${p}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+    if(B.path!=='hand')h+=`<path class="cur" d="M302 300 L268 480" stroke="${col}" stroke-width="${w*.75}" fill="none" stroke-linecap="round"/><path class="cur" d="M302 300 L334 480" stroke="${col}" stroke-width="${w*.75}" fill="none" stroke-linecap="round"/>`;
+    if(mA>=1000)h+=`<circle cx="160" cy="40" r="20" fill="#ff7a1a" opacity=".55"/><text x="120" y="80" class="sm" style="fill:#c1121f">Entry burn</text><text x="${B.path==='hand'?440:350}" y="${B.path==='hand'?320:470}" class="sm" style="fill:#c1121f">Exit burn</text>`}
+  h+=`<text x="360" y="186" class="sm">Heart</text>`;
+  $('s3').innerHTML=h}
 lensUI();labelsUI();reset();u2();
 if(window.THREE&&THREE.OrbitControls){try{init3d();draw()}catch(e){$('load').textContent='3D could not start on this device: '+e.message}}
 else $('load').textContent='The 3D library did not load. Check the connection and reload.';
