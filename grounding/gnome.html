@@ -312,8 +312,8 @@ const T=[{id:'A',p:V3(-3.5,33.95,0),l:'Phase A'},{id:'B',p:V3(0,36.45,0),l:'Phas
 const isPh=id=>/^[ABC][bf]?$/.test(id),isLocal=id=>id.length===1;
 const ZS=0.054,ZN=0.06,ZRISE=0.05;
 const SPANS=[['A','Ab',ZS],['A','Af',ZS],['B','Bb',ZS],['B','Bf',ZS],['C','Cb',ZS],['C','Cf',ZS],['N','Nb',ZN],['N','Nf',ZN]];
-const HAND=V3(-3.32,33.55,0.1),SHO=V3(-2.16,31.6,0.26),ELB=V3(-2.85,32.6,0.3),HIP=V3(-1.9,29.6,0.22),KNEE=V3(-1.27,28.425,0.29),FOOT=V3(-0.64,27.25,0.36);
-const H2=V3(-1.95,29.55,-.22),K2=V3(-1.305,28.25,-.26),F2=V3(-0.66,26.95,-.3),S2=V3(-1.78,31.55,-.3),E2=V3(-1.5,32.45,-.62),W2=V3(-.92,33.2,-.32);
+const HAND=V3(-3.32,33.55,0.1),SHO=V3(-2.29,31.6,0.17),ELB=V3(-2.85,32.6,0.3),HIP=V3(-1.9,29.6,0.22),KNEE=V3(-1.27,28.425,0.29),FOOT=V3(-0.64,27.25,0.36);
+const H2=V3(-1.95,29.55,-.22),K2=V3(-1.305,28.25,-.26),F2=V3(-0.66,26.95,-.3),S2=V3(-1.66,31.55,-.17),E2=V3(-1.5,32.45,-.62),W2=V3(-.92,33.2,-.32);
 
 /* ---------- grounds state and physics ---------- */
 let sets,log,hold,ended,lastRes=null;
@@ -514,7 +514,7 @@ function makeLineman(){
     g.add(keep(strut(bot,V3(f.x+.32,f.y-.42,bot.z),.022,MAT.steel)));
     [top.clone().lerp(bot,.15),top.clone().lerp(bot,.7)].forEach(p=>{const s=new THREE.Mesh(new THREE.TorusGeometry(.2*lf,.03,6,16),new THREE.MeshStandardMaterial({color:'#4a2f1c',roughness:.8}));s.rotation.x=Math.PI/2;s.position.copy(p).add(V3(f.z>0?-.05:.05,0,0));g.add(s)});
     const pad=new THREE.Mesh(new THREE.BoxGeometry(.12,.7,.22),new THREE.MeshStandardMaterial({color:'#6b4527',roughness:.85}));pad.position.copy(top.clone().lerp(bot,.45)).add(V3(.06,0,0));pad.lookAt(bot);g.add(pad)});
-  const tw=new THREE.Group();tw.position.set(-1.94,0,0);tw.rotation.y=-Math.PI/6;g.add(tw);const up=new THREE.Group();up.position.set(1.52,1.05,0);tw.add(up);
+  const tw=new THREE.Group();tw.position.set(-1.94,0,0);tw.rotation.y=-Math.PI/3;g.add(tw);const up=new THREE.Group();up.position.set(1.52,1.05,0);tw.add(up);
   /* torso */
   const torso=strut(V3(-1.52,28.45,0),V3(-1.6,30.85,.05),.42,shirt);torso.scale.set(fw*(f?.88:1),1,.75*fw);up.add(torso);
   const hp=ball(V3(-1.52,28.5,0),.4,pants);hp.scale.set(lf,1,lf);up.add(hp);
@@ -797,7 +797,7 @@ function attachModel(){const root=new THREE.Group();root.add(MODEL);lineman.add(
     const q=new THREE.Quaternion().setFromUnitVectors(cur,want),bw=new THREE.Quaternion(),pw=new THREE.Quaternion();bone.getWorldQuaternion(bw);bone.parent.getWorldQuaternion(pw);
     bone.quaternion.copy(pw.invert().multiply(q.multiply(bw)));bone.updateMatrixWorld(true)};
   aim(B.Spine,B.neck,P(V3(-2.05,31.95,.02)));
-  {const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-Math.PI/6),bw=new THREE.Quaternion(),pw=new THREE.Quaternion();B.Spine.getWorldQuaternion(bw);B.Spine.parent.getWorldQuaternion(pw);B.Spine.quaternion.copy(pw.invert().multiply(q.multiply(bw)));B.Spine.updateMatrixWorld(true)}
+  {const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-Math.PI/3),bw=new THREE.Quaternion(),pw=new THREE.Quaternion();B.Spine.getWorldQuaternion(bw);B.Spine.parent.getWorldQuaternion(pw);B.Spine.quaternion.copy(pw.invert().multiply(q.multiply(bw)));B.Spine.updateMatrixWorld(true)}
   aim(B.neck,B.head_end,P(V3(-1.85,33.1,.1)));
   aim(B.RightArm,B.RightForeArm,P(ELB));aim(B.RightForeArm,B.RightHand,P(HAND));
   aim(B.LeftArm,B.LeftForeArm,P(E2));aim(B.LeftForeArm,B.LeftHand,P(W2));
