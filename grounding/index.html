@@ -310,7 +310,8 @@ const T=[{id:'A',p:V3(-3.5,33.95,0),l:'Phase A'},{id:'B',p:V3(0,36.45,0),l:'Phas
 const isPh=id=>/^[ABC][bf]?$/.test(id),isLocal=id=>id.length===1;
 const ZS=0.054,ZN=0.06,ZRISE=0.05;
 const SPANS=[['A','Ab',ZS],['A','Af',ZS],['B','Bb',ZS],['B','Bf',ZS],['C','Cb',ZS],['C','Cf',ZS],['N','Nb',ZN],['N','Nf',ZN]];
-const HAND=V3(-3.32,33.55,0.1),SHO=V3(-1.62,31.05,0.32),ELB=V3(-2.62,32.15,0.32),HIP=V3(-1.45,28.6,0.2),KNEE=V3(-1.25,27.6,0.55),FOOT=V3(-0.62,26.95,0.45);
+const HAND=V3(-3.32,33.55,0.1),SHO=V3(-2.0,31.6,0.34),ELB=V3(-2.85,32.6,0.3),HIP=V3(-1.9,29.6,0.22),KNEE=V3(-1.55,28.3,0.4),FOOT=V3(-0.64,27.25,0.36);
+const H2=V3(-1.95,29.55,-.22),K2=V3(-1.6,28.1,-.38),F2=V3(-0.66,26.95,-.3),S2=V3(-1.95,31.55,-.34),E2=V3(-1.5,32.45,-.62),W2=V3(-.92,33.2,-.32);
 
 /* ---------- grounds state and physics ---------- */
 let sets,log,hold,ended,lastRes=null;
@@ -505,35 +506,36 @@ function makeLineman(){
   const lf=fw*(f?1.1:1),af=fw*(f?.85:1);
   /* legs */
   g.add(strut(HIP,KNEE,.2*lf,pants),strut(KNEE,FOOT,.18*lf,pants),ball(KNEE,.2*lf,pants));
-  const H2=V3(-1.6,28.55,-.2),K2=V3(-1.45,27.55,-.45),F2=V3(-.66,27.25,-.42);g.add(strut(H2,K2,.2*lf,pants),strut(K2,F2,.18*lf,pants),ball(K2,.2*lf,pants));
+  g.add(strut(H2,K2,.2*lf,pants),strut(K2,F2,.18*lf,pants),ball(K2,.2*lf,pants));
   [[FOOT,KNEE],[F2,K2]].forEach(([f,k])=>{f=new THREE.Vector3(f.x,f.y,f.z);k=new THREE.Vector3(k.x,k.y,k.z);const b=new THREE.Mesh(new THREE.BoxGeometry(.55,.3,.28),boot);b.position.set(f.x+.05,f.y-.08,f.z);b.castShadow=true;g.add(b);
     const top=k.clone().lerp(f,.15),bot=V3(f.x+.02,f.y-.2,f.z+(f.z>0?-.14:.14));g.add(keep(strut(top,bot,.03,MAT.steel)));
     g.add(keep(strut(bot,V3(f.x+.32,f.y-.42,bot.z),.022,MAT.steel)));
     [top.clone().lerp(bot,.15),top.clone().lerp(bot,.7)].forEach(p=>{const s=new THREE.Mesh(new THREE.TorusGeometry(.2*lf,.03,6,16),new THREE.MeshStandardMaterial({color:'#4a2f1c',roughness:.8}));s.rotation.x=Math.PI/2;s.position.copy(p).add(V3(f.z>0?-.05:.05,0,0));g.add(s)});
     const pad=new THREE.Mesh(new THREE.BoxGeometry(.12,.7,.22),new THREE.MeshStandardMaterial({color:'#6b4527',roughness:.85}));pad.position.copy(top.clone().lerp(bot,.45)).add(V3(.06,0,0));pad.lookAt(bot);g.add(pad)});
+  const up=new THREE.Group();up.position.set(-.42,1.05,0);g.add(up);
   /* torso */
-  const torso=strut(V3(-1.52,28.45,0),V3(-1.6,30.85,.05),.42,shirt);torso.scale.set(fw*(f?.88:1),1,.75*fw);g.add(torso);
-  const hp=ball(V3(-1.52,28.5,0),.4,pants);hp.scale.set(lf,1,lf);g.add(hp);
+  const torso=strut(V3(-1.52,28.45,0),V3(-1.6,30.85,.05),.42,shirt);torso.scale.set(fw*(f?.88:1),1,.75*fw);up.add(torso);
+  const hp=ball(V3(-1.52,28.5,0),.4,pants);hp.scale.set(lf,1,lf);up.add(hp);
   /* harness and belt */
-  const belt=new THREE.Mesh(new THREE.TorusGeometry(.43*lf,.06,8,24),harn);belt.rotation.x=Math.PI/2;belt.position.set(-1.52,28.65,0);g.add(belt);
-  g.add(strut(V3(-1.85,30.8,.3),V3(-1.25,28.75,.32),.05,harn),strut(V3(-1.25,30.8,.3),V3(-1.85,28.75,.32),.05,harn));
-  const strap=new THREE.Mesh(new THREE.TorusGeometry(1.05,.045,8,40),new THREE.MeshStandardMaterial({color:'#2b2f33',roughness:.7}));strap.rotation.x=Math.PI/2;strap.scale.set(1.05,1,.75);strap.position.set(-.55,28.7,0);g.add(keep(strap));
+  const belt=new THREE.Mesh(new THREE.TorusGeometry(.43*lf,.06,8,24),harn);belt.rotation.x=Math.PI/2;belt.position.set(-1.52,28.65,0);up.add(belt);
+  up.add(strut(V3(-1.85,30.8,.3),V3(-1.25,28.75,.32),.05,harn),strut(V3(-1.25,30.8,.3),V3(-1.85,28.75,.32),.05,harn));
+  const strap=new THREE.Mesh(new THREE.TorusGeometry(1.05,.045,8,40),new THREE.MeshStandardMaterial({color:'#2b2f33',roughness:.7}));strap.rotation.x=Math.PI/2;strap.scale.set(1,1,.6);strap.position.set(-.75,29.55,0);g.add(keep(strap));
   /* arms with class 2 rubber sleeves, rubber gloves and leather protectors */
   const rub=new THREE.MeshStandardMaterial({color:TH.skull?'#c8342b':'#1d1f22',roughness:.55}),prot=new THREE.MeshStandardMaterial({color:'#b98b55',roughness:.85});
   g.add(strut(SHO,ELB,.15*af,shirt),ball(ELB,.15*af,shirt),strut(ELB,HAND,.13*af,shirt),ball(SHO,.2*af,shirt));
   const vv=p=>new THREE.Vector3(p.x,p.y,p.z);const cuff=(e,h)=>{e=vv(e);h=vv(h);const w=e.clone().lerp(h,.45);return[strut(w,h,.15*af+.02,rub),strut(e.clone().lerp(h,.72),h,.16*af+.03,prot),ball(h,.17,prot)]};
   const slv=(s,e,h)=>(e=vv(e),h=vv(h),s=vv(s),[strut(s,e,.165*af,rub),strut(e,e.clone().lerp(h,.5),.15*af,rub),ball(e,.165*af,rub)]);
   g.add(...cuff(ELB,HAND),...slv(SHO,ELB,HAND));
-  const S2=V3(-1.45,30.85,-.32),E2=V3(-1,30,-.55),W2=V3(-.55,29.6,-.4);g.add(strut(S2,E2,.15*af,shirt),ball(E2,.15*af,shirt),strut(E2,W2,.13*af,shirt),ball(S2,.2*af,shirt),...cuff(E2,W2),...slv(S2,E2,W2));
-  if(f){const hair=new THREE.MeshStandardMaterial({color:TH.skull?'#c8342b':'#4a2f1c',roughness:.8});g.add(strut(V3(-1.66,31.5,-.25),V3(-1.68,30.85,-.38),.1,hair),ball(V3(-1.66,31.5,-.25),.14,hair))}
+  g.add(strut(S2,E2,.15*af,shirt),ball(E2,.15*af,shirt),strut(E2,W2,.13*af,shirt),ball(S2,.2*af,shirt),...cuff(E2,W2),...slv(S2,E2,W2));
+  if(f){const hair=new THREE.MeshStandardMaterial({color:TH.skull?'#c8342b':'#4a2f1c',roughness:.8});up.add(strut(V3(-1.66,31.5,-.25),V3(-1.68,30.85,-.38),.1,hair),ball(V3(-1.66,31.5,-.25),.14,hair))}
   /* head */
-  g.add(strut(V3(-1.6,30.9,.05),V3(-1.62,31.25,.05),.13,skin));
-  if(TH.skull){const sk=ball(V3(-1.63,31.55,.08),.36,new THREE.MeshStandardMaterial({color:'#efe6d2',roughness:.6}));g.add(sk);
-    const eye=new THREE.MeshStandardMaterial({color:'#c8342b',emissive:'#c8342b',emissiveIntensity:.6});g.add(ball(V3(-1.48,31.6,.36),.08,eye),ball(V3(-1.78,31.6,.36),.08,eye));
-    const cone=new THREE.Mesh(new THREE.ConeGeometry(.4,1.05,18),hat);cone.position.set(-1.63,32.3,.06);cone.rotation.z=-.15;cone.castShadow=true;g.add(cone);g.add(ball(V3(-1.55,32.85,.06),.08,hat))}
-  else{g.add(ball(V3(-1.63,31.55,.08),.34,skin));{const gl=new THREE.Mesh(new THREE.BoxGeometry(.42,.1,.06),new THREE.MeshStandardMaterial({color:'#2a3a40',roughness:.1,metalness:.4,transparent:true,opacity:.75}));gl.position.set(-1.6,31.58,.39);g.add(gl)}
-    const dome=new THREE.Mesh(new THREE.SphereGeometry(.4,20,12,0,Math.PI*2,0,Math.PI/2),hat);dome.position.set(-1.63,31.68,.06);dome.castShadow=true;g.add(dome);
-    const brim=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.04,24),hat);brim.position.set(-1.63,31.68,.1);g.add(brim)}
+  up.add(strut(V3(-1.6,30.9,.05),V3(-1.62,31.25,.05),.13,skin));
+  if(TH.skull){const sk=ball(V3(-1.63,31.55,.08),.36,new THREE.MeshStandardMaterial({color:'#efe6d2',roughness:.6}));up.add(sk);
+    const eye=new THREE.MeshStandardMaterial({color:'#c8342b',emissive:'#c8342b',emissiveIntensity:.6});up.add(ball(V3(-1.48,31.6,.36),.08,eye),ball(V3(-1.78,31.6,.36),.08,eye));
+    const cone=new THREE.Mesh(new THREE.ConeGeometry(.4,1.05,18),hat);cone.position.set(-1.63,32.3,.06);cone.rotation.z=-.15;cone.castShadow=true;up.add(cone);up.add(ball(V3(-1.55,32.85,.06),.08,hat))}
+  else{up.add(ball(V3(-1.63,31.55,.08),.34,skin));{const gl=new THREE.Mesh(new THREE.BoxGeometry(.42,.1,.06),new THREE.MeshStandardMaterial({color:'#2a3a40',roughness:.1,metalness:.4,transparent:true,opacity:.75}));gl.position.set(-1.6,31.58,.39);up.add(gl)}
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(.4,20,12,0,Math.PI*2,0,Math.PI/2),hat);dome.position.set(-1.63,31.68,.06);dome.castShadow=true;up.add(dome);
+    const brim=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.04,24),hat);brim.position.set(-1.63,31.68,.1);up.add(brim)}
   g.traverse(o=>{if(o.isMesh)o.castShadow=true});
   return g}
 /* clamps and cables */
@@ -788,16 +790,16 @@ function attachModel(){const root=new THREE.Group();root.add(MODEL);lineman.add(
   const{fw,f}=build();const s=5.9/Math.max(1e-6,hy-fy);MODEL.scale.set(s*fw*(f?.92:1),s*(f?.95:1),s*fw*(f?.92:1));
   MODEL.rotation.y=Math.PI/2;
   MODEL.updateMatrixWorld(true);
-  const HIPC=P(HIP).lerp(P(V3(-1.6,28.55,-.2)),.5);MODEL.position.add(HIPC.clone().sub(W(B.Hips)));MODEL.updateMatrixWorld(true);
+  const HIPC=P(HIP).lerp(P(H2),.5);MODEL.position.add(HIPC.clone().sub(W(B.Hips)));MODEL.updateMatrixWorld(true);
   const aim=(bone,child,target)=>{bone.updateMatrixWorld(true);const bp=W(bone),cur=W(child).sub(bp).normalize(),want=target.clone().sub(bp).normalize();
     const q=new THREE.Quaternion().setFromUnitVectors(cur,want),bw=new THREE.Quaternion(),pw=new THREE.Quaternion();bone.getWorldQuaternion(bw);bone.parent.getWorldQuaternion(pw);
     bone.quaternion.copy(pw.invert().multiply(q.multiply(bw)));bone.updateMatrixWorld(true)};
-  aim(B.Spine,B.neck,P(V3(-1.6,30.9,.02)));
-  aim(B.neck,B.head_end,P(V3(-1.45,32.1,.12)));
+  aim(B.Spine,B.neck,P(V3(-2.05,31.95,.02)));
+  aim(B.neck,B.head_end,P(V3(-1.85,33.1,.1)));
   aim(B.RightArm,B.RightForeArm,P(ELB));aim(B.RightForeArm,B.RightHand,P(HAND));
-  aim(B.LeftArm,B.LeftForeArm,P(V3(-1,30,-.55)));aim(B.LeftForeArm,B.LeftHand,P(V3(-.55,29.6,-.4)));
+  aim(B.LeftArm,B.LeftForeArm,P(E2));aim(B.LeftForeArm,B.LeftHand,P(W2));
   aim(B.RightUpLeg,B.RightLeg,P(KNEE));aim(B.RightLeg,B.RightFoot,P(FOOT));
-  aim(B.LeftUpLeg,B.LeftLeg,P(V3(-1.45,27.55,-.45)));aim(B.LeftLeg,B.LeftFoot,P(V3(-.66,27.25,-.42)));
+  aim(B.LeftUpLeg,B.LeftLeg,P(K2));aim(B.LeftLeg,B.LeftFoot,P(F2));
   MODEL.traverse(o=>{if(o.isMesh&&o.material&&MAT.body&&!MAT.body.includes(o.material))MAT.body.push(o.material)})}
 
 /* ---------- step and touch in 3D: truck with its boom in the line, voltage rings on the ground ---------- */
